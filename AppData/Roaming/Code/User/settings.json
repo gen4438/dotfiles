@@ -28,6 +28,7 @@
     "asvetliakov.vscode-neovim": 1
   },
   "git.autofetch": true,
+  "git.confirmSync": false,
   "github.copilot.chat.agent.thinkingTool": true,
   "github.copilot.chat.codesearch.enabled": true,
   "github.copilot.chat.editor.temporalContext.enabled": true,
@@ -49,6 +50,9 @@
   "python.analysis.typeCheckingMode": "standard",
   "python.languageServer": "Pylance",
   "redhat.telemetry.enabled": false,
+  "settingsSync.ignoredExtensions": [
+    "smcpeak.default-keys-windows"
+  ],
   "settingsSync.ignoredSettings": [
     "remote.SSH.configFile",
     "remote.SSH.remotePlatform",
