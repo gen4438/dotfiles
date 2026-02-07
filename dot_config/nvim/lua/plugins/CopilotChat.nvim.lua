@@ -4,17 +4,21 @@ return {
     branch = "main",
     lazy = true,
     dependencies = {
-      { "zbirenbaum/copilot.lua" }, -- or github/copilot.vim
-      -- { "github/copilot.vim" },
-      { "nvim-lua/plenary.nvim" }   -- for curl, log wrapper
+      { "nvim-lua/plenary.nvim" } -- for curl, log wrapper
     },
-    build = "make tiktoken",        -- Only on MacOS or Linux
+    build = "make tiktoken",      -- Only on MacOS or Linux
 
     config = function()
       local select = require('CopilotChat.select')
       require('CopilotChat').setup({
-        sticky = nil,              -- Default sticky prompt or array of sticky prompts to use at start of every new chat.
-        remember_as_sticky = true, -- Remember model/agent/context as sticky prompts when asking questions
+        -- Shared config (can be passed to functions at runtime)
+        model = "oswe-vscode-prime", -- AI model: 'gpt-4.1', 'gpt-4o', 'claude-3.5-sonnet', 'o3-mini', etc.
+        temperature = 0.1,           -- Controls creativity (0.1 = focused, higher = creative)
+        sticky = nil,                -- Default sticky prompt or array of sticky prompts to use at start of every new chat.
+        remember_as_sticky = true,   -- Remember model/agent/context as sticky prompts when asking questions
+
+        diff = 'block',              -- Diff format: 'block' (side-by-side) or 'unified' (traditional)
+        language = 'English',        -- Language for AI responses
 
         -- default window options
         window = {
@@ -32,6 +36,7 @@ return {
         },
 
         auto_insert_mode = false, -- Automatically enter insert mode when opening window and on new prompt
+        auto_fold = false,        -- Automatically collapse non-assistant messages
 
         -- Static config starts here (can be configured only via setup function)
         debug = false,                                                      -- Enable debug logging (same as 'log_level = 'debug')
@@ -51,37 +56,15 @@ return {
           },
           -- custom prompt
           -- https://github.com/f/awesome-chatgpt-prompts
-          -- https://github.com/f/awesome-chatgpt-prompts#act-as-an-english-translator-and-improver
           EnglishTranslator = {
             system_prompt =
-            'I want you to act as an English translator, spelling corrector and improver. I will speak to you in any language and you will detect the language, translate it and answer in the corrected and improved version of my text, in English. I want you to replace my simplified A0-level words and sentences with more beautiful and elegant, upper level English words and sentences. Keep the meaning same, but make them more literary. I want you to only reply the correction, the improvements and nothing else, do not write explanations.',
+            "I want you to act as an English translator, spelling corrector and improver. I will speak to you in any language and you will detect the language, translate it and answer in the corrected and improved version of my text, in English. I want you to replace my simplified A0-level words and sentences with more beautiful and elegant, upper level English words and sentences. Keep the meaning same, but make them more literary. I want you to only reply the correction, the improvements and nothing else, do not write explanations.",
             prompt = 'Translate the text to English and improve it.',
           },
-          -- https://github.com/f/awesome-chatgpt-prompts#act-as-a-spoken-english-teacher-and-improver
           EnglishTeacher = {
             system_prompt =
             "I want you to act as a spoken English teacher and improver. I will speak to you in English and you will reply to me in English to practice my spoken English. I want you to keep your reply neat, limiting the reply to 100 words. I want you to strictly correct my grammar mistakes, typos, and factual errors. I want you to ask me a question in your reply. Now let's start practicing, you could ask me a question first. Remember, I want you to strictly correct my grammar mistakes, typos, and factual errors.",
             prompt = "Now let's start practicing, you could ask me a question first.",
-          },
-          -- https://github.com/f/awesome-chatgpt-prompts#act-as-a-storyteller
-          Storyteller = {
-            system_prompt =
-            "I want you to act as a storyteller. You will come up with entertaining stories that are engaging, imaginative and captivating for the audience. It can be fairy tales, educational stories or any other type of stories which has the potential to capture people's attention and imagination. Depending on the target audience, you may choose specific themes or topics for your storytelling session e.g., if it’s children then you can talk about animals; If it’s adults then history-based tales might engage them better etc.",
-          },
-          -- https://github.com/f/awesome-chatgpt-prompts#act-as-a-novelist
-          Novelist = {
-            system_prompt =
-            'I want you to act as a novelist. You will come up with creative and captivating stories that can engage readers for long periods of time. You may choose any genre such as fantasy, romance, historical fiction and so on - but the aim is to write something that has an outstanding plotline, engaging characters and unexpected climaxes.',
-          },
-          -- https://github.com/f/awesome-chatgpt-prompts#act-as-a-uxui-developer
-          UXUIDeveloper = {
-            system_prompt =
-            'I want you to act as a UX/UI developer. I will provide some details about the design of an app, website or other digital product, and it will be your job to come up with creative ways to improve its user experience. This could involve creating prototyping prototypes, testing different designs and providing feedback on what works best.',
-          },
-          -- https://github.com/f/awesome-chatgpt-prompts#act-as-a-cyber-security-specialist
-          CyberSecuritySpecialist = {
-            system_prompt =
-            'I want you to act as a cyber security specialist. I will provide some specific information about how data is stored and shared, and it will be your job to come up with strategies for protecting this data from malicious actors. This could include suggesting encryption methods, creating firewalls or implementing policies that mark certain activities as suspicious.',
           },
         },
 
@@ -101,17 +84,11 @@ return {
           },
           submit_prompt = {
             normal = '<CR>',
-            -- insert = '<C-s>',
-          },
-          toggle_sticky = {
-            normal = 'grr',
-          },
-          clear_stickies = {
-            normal = 'grx',
+            insert = '<C-s>',
           },
           accept_diff = {
             normal = '<C-y>',
-            insert = ''
+            insert = '<C-y>'
           },
           jump_to_diff = {
             normal = 'gj',
@@ -128,13 +105,9 @@ return {
           },
           show_diff = {
             normal = 'gd',
-            full_diff = false, -- Show full diff instead of unified diff when showing diff window
           },
           show_info = {
-            normal = 'gi',
-          },
-          show_context = {
-            normal = 'gc',
+            normal = 'gc', -- Combines context and info display
           },
           show_help = {
             normal = 'gh',
@@ -349,6 +322,58 @@ return {
         desc = "CopilotChat - Write commit message in Japanese",
       },
 
+      -- Search saved chat history with fzf (formatted for readability)
+      {
+        ";cgg",
+        function()
+          local history_path = vim.fn.stdpath('data') .. '/copilotchat_history'
+          -- Check if directory exists
+          if vim.fn.isdirectory(history_path) == 0 then
+            vim.notify("No chat history directory found: " .. history_path, vim.log.levels.WARN)
+            return
+          end
+
+          -- Use jq to format JSON for better grep results
+          -- Each message is converted to: [filename] role: content
+          require('fzf-lua').fzf_exec(
+            string.format(
+              "cd %s && for file in *.json; do " ..
+              "  [ -f \"$file\" ] && jq -r --arg fname \"$file\" " ..
+              "    '.[] | \"[\" + $fname + \"] \" + .role + \": \" + .content' \"$file\" 2>/dev/null; " ..
+              "done",
+              vim.fn.shellescape(history_path)
+            ),
+            {
+              prompt = 'Copilot History❯ ',
+              actions = {
+                ['default'] = function(selected)
+                  if not selected or #selected == 0 then return end
+                  -- Extract filename from [filename] format
+                  local filename = selected[1]:match("%[(.-)%]")
+                  if filename then
+                    local filepath = history_path .. '/' .. filename
+                    vim.cmd('edit ' .. vim.fn.fnameescape(filepath))
+                  end
+                end
+              },
+              fzf_opts = {
+                ['--delimiter'] = "': '",
+                ['--preview-window'] = 'right:60%:wrap',
+                ['--preview'] = string.format(
+                  "filename=$(echo {} | sed 's/.*\\[\\(.*\\)\\].*/\\1/'); " ..
+                  "[ -f '%s'/$filename ] && jq -C -r '.[] | \"[\" + .role + \"]\\n\" + .content + \"\\n\"' '%s'/$filename 2>/dev/null || echo 'File not found: '$filename",
+                  history_path, history_path
+                )
+              }
+            }
+          )
+        end,
+        mode = { "n" },
+        remap = false,
+        silent = true,
+        desc = "CopilotChat - Search saved chat history",
+      },
+
     },
 
     init = function()
@@ -394,6 +419,17 @@ return {
           end, { buffer = true, remap = false, desc = 'CopilotChat Reset with redraw' })
         end
 
+      })
+
+      -- Auto-save chat history when leaving the buffer
+      vim.api.nvim_create_autocmd('BufLeave', {
+        pattern = 'copilot-*',
+        group = 'MyCopilotChat',
+        callback = function()
+          -- Auto-save with timestamp
+          local timestamp = os.date('%Y%m%d_%H%M%S')
+          vim.cmd('silent! CopilotChatSave auto_save_' .. timestamp)
+        end
       })
     end,
   }
