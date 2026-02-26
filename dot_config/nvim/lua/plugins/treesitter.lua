@@ -9,22 +9,17 @@ return {
     event = "VeryLazy",
     cmd = { "TSInstall", "TSUpdate" },
     config = function()
-      -- windows で git 使うとめちゃくちゃ遅いので curl, tar でインストールする
-      -- https://github.com/nvim-treesitter/nvim-treesitter/wiki/Windows-support
       require('nvim-treesitter').setup {
-        prefer_git = false,
         install_dir = vim.fn.stdpath('data') .. '/site',
-
-        -- windows では重いためスキップ
-        ensure_installed = (function()
-          if vim.fn.has('unix') == 1 then
-            return { 'bash', 'css', 'go', 'html', 'javascript', 'json', 'lua',
-              'markdown', 'markdown_inline', 'powershell', 'python', 'vim', 'vimdoc', 'yaml' }
-          else
-            return {}
-          end
-        end)(),
       }
+
+      -- パーサーの自動インストール (unix のみ、windows では重いためスキップ)
+      if vim.fn.has('unix') == 1 then
+        require('nvim-treesitter').install {
+          'bash', 'css', 'go', 'html', 'javascript', 'json', 'lua',
+          'markdown', 'markdown_inline', 'powershell', 'python', 'vim', 'vimdoc', 'yaml',
+        }
+      end
 
       -- highlight と indent は vim.treesitter の標準機能を使用
       -- FileType autocmd で有効化
