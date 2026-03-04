@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUHasLaunchedBefore</key>
+	<true/>
+	<key>SUUpdateRelaunchingMarker</key>
+	<false/>
+	<key>appsToShow</key>
+	<string>0</string>
+	<key>crashPolicy</key>
+	<string>0</string>
+	<key>cursorFollowFocus</key>
+	<string>0</string>
+	<key>hideShowAppShortcut</key>
+	<string></string>
+	<key>holdShortcut</key>
+	<string>⌘</string>
+	<key>mouseHoverEnabled</key>
+	<string>false</string>
+	<key>nextWindowGesture</key>
+	<string>0</string>
+	<key>preferencesVersion</key>
+	<string>10.3.0</string>
+	<key>previousWindowShortcut</key>
+	<string>⇧⌘⇥</string>
+	<key>settingsWindowShownOnFirstLaunch</key>
+	<string>true</string>
+	<key>shortcutStyle</key>
+	<string>0</string>
+	<key>showHiddenWindows</key>
+	<string>0</string>
+	<key>showMinimizedWindows</key>
+	<string>0</string>
+	<key>showWindowlessApps</key>
+	<string>1</string>
+	<key>spacesToShow</key>
+	<string>1</string>
+	<key>startAtLogin</key>
+	<string>true</string>
+	<key>trackpadHapticFeedbackEnabled</key>
+	<string>true</string>
+	<key>updatePolicy</key>
+	<string>2</string>
+	<key>vimKeysEnabled</key>
+	<string>false</string>
+</dict>
+</plist>
