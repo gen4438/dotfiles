@@ -174,5 +174,6 @@
   "workbench.editor.wrapTabs": true,
   "workbench.iconTheme": "material-icon-theme",
   "workbench.list.defaultFindMode": "filter",
-  "workbench.tree.indent": 20
+  "workbench.tree.indent": 20,
+  "scm.repositories.selectionMode": "single"
 }
