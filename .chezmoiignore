@@ -189,6 +189,22 @@ AppData/Roaming/Code/
 # .ssh/config.d/*.conf
 
 # ==============================================================================
+# PROFILE-SPECIFIC EXCLUDES (data.profile: "private" / "public")
+# ==============================================================================
+# public 環境では暗号化ファイルと個人用設定を展開しない
+# (age の鍵がなくても chezmoi apply が通るようにするため)
+# NOTE: encrypted_ ファイルを追加したら、ここにターゲットパスも追加すること
+{{- if ne (get . "profile" | default "public") "private" }}
+# Encrypted files
+.ssh/id_ed25519
+.ssh/config.d/home.conf
+.config/manual-configs/misc/vscode/vscode-linux.code-profile
+# Personal settings
+.zsh/aliases.d/wol
+.bash/aliases.d/wol
+{{- end }}
+
+# ==============================================================================
 # USER DATA DIRECTORIES - Never manage these
 # ==============================================================================
 
