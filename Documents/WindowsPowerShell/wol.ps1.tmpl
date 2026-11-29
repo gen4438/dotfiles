@@ -1,0 +1,13 @@
+# Wake-on-LAN (private profile only: see .chezmoiignore)
+# 送信先は .chezmoidata/wol.toml で管理 / 送信には WakeMeOnLan (scoop nirsoft) を使う
+function Send-WakeOnLan {
+    param([Parameter(Mandatory)][string]$Mac)
+    if (-not (Get-Command WakeMeOnLan -ErrorAction SilentlyContinue)) {
+        Write-Error "WakeMeOnLan is not installed (scoop install nirsoft/wakemeonlan)"
+        return
+    }
+    WakeMeOnLan /wakeup ($Mac -replace ':', '-') {{ .wol.port }} {{ .wol.broadcast }}
+}
+{{ range $name, $mac := .wol.hosts -}}
+function wol_{{ $name }} { Send-WakeOnLan '{{ $mac }}' }
+{{ end -}}

@@ -358,3 +358,8 @@ function Test-KeyInput {
         Write-Host "KeyChar: '$($key.Character)' VirtualKeyCode: $($key.VirtualKeyCode) ControlKeyState: $($key.ControlKeyState)" -ForegroundColor Cyan
     }
 }
+
+# Wake-on-LAN functions (deployed only on private profile)
+$_wolProfile = Join-Path $PSScriptRoot 'wol.ps1'
+if (Test-Path $_wolProfile) { . $_wolProfile }
+Remove-Variable _wolProfile -ErrorAction SilentlyContinue

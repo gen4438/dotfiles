@@ -202,6 +202,7 @@ AppData/Roaming/Code/
 # Personal settings
 .zsh/aliases.d/wol
 .bash/aliases.d/wol
+Documents/WindowsPowerShell/wol.ps1
 {{- end }}
 
 # ==============================================================================
@@ -257,6 +258,9 @@ Documents/**
 !Documents/WindowsPowerShell/
 Documents/WindowsPowerShell/**
 !Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1
+{{- if eq (get . "profile" | default "public") "private" }}
+!Documents/WindowsPowerShell/wol.ps1
+{{- end }}
 !Documents/PowerShell/
 Documents/PowerShell/**
 !Documents/PowerShell/Microsoft.PowerShell_profile.ps1

@@ -1,0 +1,25 @@
+{{- if and (ne .chezmoi.os "windows") (eq (get . "profile" | default "public") "private") -}}
+{{ template "shebang-bash.tmpl" . }}
+# Install packages needed only on private profile machines
+#   wakeonlan — Wake-on-LAN sender (Fedora/RHEL/Termux: wol)
+
+set -e
+
+{{ template "lib-logging.sh.tmpl" . }}
+{{ template "lib-package-manager.sh.tmpl" . }}
+
+log_info "Installing private profile packages..."
+
+if check_command wakeonlan || check_command wol; then
+    log_success "Wake-on-LAN sender already installed"
+else
+    # Fedora/RHEL (RHEL 系は EPEL が必要) と Termux には wakeonlan パッケージがないため wol を使う
+    case "$(detect_package_manager)" in
+        dnf | pkg) pkg_name=wol ;;
+        *) pkg_name=wakeonlan ;;
+    esac
+    install_packages "$pkg_name" || log_warning "Failed to install $pkg_name (WoL aliases will not work)"
+fi
+
+log_success "Private profile packages installed"
+{{ end -}}
