@@ -1,0 +1,9 @@
+# Wake-on-LAN の送信先 (private プロファイルでのみ使用: .chezmoiignore 参照)
+# alias / function 名: wol_<name>
+[wol]
+    broadcast = "255.255.255.255"
+    port = 9
+
+[wol.hosts]
+    deskmini = "78:f2:9e:90:b7:f2"
+    minis = "58:47:ca:7a:1b:e4"

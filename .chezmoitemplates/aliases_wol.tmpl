@@ -1,4 +1,16 @@
-# Wake-on-LAN aliases (private profile only: see .chezmoiignore)
-# 要: wakeonlan (macOS: brew install wakeonlan / Ubuntu: sudo apt install wakeonlan)
-alias wol_deskmini='wakeonlan -i 255.255.255.255 -p 9 78:f2:9e:90:b7:f2'
-alias wol_minis='wakeonlan -i 255.255.255.255 -p 9 58:47:ca:7a:1b:e4'
+# Wake-on-LAN (private profile only: see .chezmoiignore)
+# 送信先は .chezmoidata/wol.toml で管理
+# wakeonlan (macOS / Ubuntu / Arch) と wol (Fedora / RHEL / Termux) のどちらでも動く
+_wol_send() {
+    if command -v wakeonlan >/dev/null 2>&1; then
+        wakeonlan -i {{ .wol.broadcast }} -p {{ .wol.port }} "$1"
+    elif command -v wol >/dev/null 2>&1; then
+        wol -i {{ .wol.broadcast }} -p {{ .wol.port }} "$1"
+    else
+        echo "wakeonlan / wol is not installed" >&2
+        return 1
+    fi
+}
+{{ range $name, $mac := .wol.hosts -}}
+alias wol_{{ $name }}='_wol_send {{ $mac }}'
+{{ end -}}

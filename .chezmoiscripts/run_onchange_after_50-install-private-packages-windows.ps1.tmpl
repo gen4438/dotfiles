@@ -1,0 +1,31 @@
+{{- if and (eq .chezmoi.os "windows") (eq (get . "profile" | default "public") "private") -}}
+# Install packages needed only on private profile machines
+#   wakemeonlan (scoop nirsoft bucket) — Wake-on-LAN sender
+
+$ErrorActionPreference = "Stop"
+
+{{ template "lib-logging.ps1.tmpl" . }}
+
+Log-Info "Installing private profile packages..."
+
+if (-not (Test-Command scoop)) {
+    Log-Error "Scoop is not installed; run the package install script first"
+    exit 1
+}
+
+if (Test-Command WakeMeOnLan) {
+    Log-Success "WakeMeOnLan already installed"
+} else {
+    if ('nirsoft' -notin @(scoop bucket list | ForEach-Object { $_.Name })) {
+        Log-Running "Adding Scoop bucket: nirsoft"
+        scoop bucket add nirsoft
+    }
+    Log-Running "Installing WakeMeOnLan..."
+    scoop install nirsoft/wakemeonlan
+    if (-not (Test-Command WakeMeOnLan)) {
+        Log-Error "Failed to install WakeMeOnLan"
+        exit 1
+    }
+    Log-Success "WakeMeOnLan installed"
+}
+{{ end -}}
