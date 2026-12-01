@@ -1,0 +1,9 @@
+# Neovide config (Windows: %APPDATA%\neovide\config.toml)
+# 起動時のフォントを指定する。未指定だと Neovide の既定リスト
+# (Cascadia Code, ..., monospace) が使われ、Windows に無い "monospace" の読み込みで
+# "Font can't be updated" エラーになる。
+# フォントは scripts/packages/scoop.json の CascadiaCode-NF-Mono で導入する。
+# nvim 側の guifont (dot_config/nvim/lua/config/ui.lua) とフォント名・サイズを揃えること。
+[font]
+normal = ["CaskaydiaCove Nerd Font Mono"]
+size = 10.0
