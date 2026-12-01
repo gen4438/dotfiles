@@ -42,5 +42,3 @@ function Test-DirectoryExists {
     param([string]$Path)
     return Test-Path -Path $Path -PathType Container
 }
-
-{{ template "lib-proxy-ca-bundle.ps1.tmpl" . }}
