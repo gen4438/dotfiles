@@ -65,6 +65,8 @@ M.setup_python = function()
   elseif vim.fn.has('win32') == 1 then
     local win_python_paths = {
       vim.fn.expand('$HOME/venv_neovim/Scripts/python.exe'),
+      -- Scoop の python (shims\python3.exe は pyenv shim と誤判定されるため実体を指定)
+      vim.fn.expand('$HOME/scoop/apps/python/current/python.exe'),
       vim.fn.expand('$HOME/AppData/Local/Programs/Python/Python*/python.exe'),
     }
     
