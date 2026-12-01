@@ -1,6 +1,7 @@
 {{- if eq .chezmoi.os "windows" -}}
 # Setup development tools for Windows (equivalent to setup-tools.sh for Linux/macOS)
-# Installs uv, tree-sitter-cli, devcontainer CLI, Claude Code, and other tools
+# Installs uv, devcontainer CLI, Claude Code, and other tools
+# (tree-sitter-cli is installed via Scoop: scripts/packages/scoop.json)
 # script hash: {{ include ".chezmoiscripts/run_once_after_20-setup-tools-windows.ps1.tmpl" | sha256sum }}
 
 $ErrorActionPreference = "Stop"
@@ -60,49 +61,6 @@ if (Test-Command uv) {
                 Log-Warning "Failed to install ${tool}: $_"
             }
         }
-    }
-}
-
-# =============================================================================
-# tree-sitter-cli
-# =============================================================================
-Log-Step "Setting up tree-sitter-cli..."
-
-if (Test-Command tree-sitter) {
-    Log-Success "tree-sitter-cli is already installed"
-} else {
-    $installed = $false
-
-    # Try cargo first (preferred, produces native binary)
-    if (Test-Command cargo) {
-        Log-Running "Installing tree-sitter-cli via cargo..."
-        try {
-            cargo install tree-sitter-cli
-            if (Test-Command tree-sitter) {
-                Log-Success "tree-sitter-cli installed via cargo"
-                $installed = $true
-            }
-        } catch {
-            Log-Warning "Failed to install tree-sitter-cli via cargo"
-        }
-    }
-
-    # Fallback to npm
-    if (-not $installed -and (Test-Command npm)) {
-        Log-Running "Installing tree-sitter-cli via npm..."
-        try {
-            npm install -g tree-sitter-cli
-            if (Test-Command tree-sitter) {
-                Log-Success "tree-sitter-cli installed via npm"
-                $installed = $true
-            }
-        } catch {
-            Log-Warning "Failed to install tree-sitter-cli via npm"
-        }
-    }
-
-    if (-not $installed) {
-        Log-Warning "Could not install tree-sitter-cli (requires cargo or npm)"
     }
 }
 

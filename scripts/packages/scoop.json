@@ -28,6 +28,7 @@
     "cmake",
     "ninja",
     "rustup",
+    "tree-sitter",
     "CascadiaCode-NF-Mono"
   ],
   "buckets": [

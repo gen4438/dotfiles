@@ -69,9 +69,9 @@ function Update-NeovimEnvironment {
     # Node.js environment update
     if (Get-Command npm -ErrorAction SilentlyContinue) {
         Write-Host "Updating npm packages..."
-        & npm update -g neovim tree-sitter-cli 2>$null
+        & npm update -g neovim 2>$null
         if ($LASTEXITCODE -ne 0) {
-            & npm install -g neovim tree-sitter-cli 2>$null
+            & npm install -g neovim 2>$null
         }
     }
     else {
