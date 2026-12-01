@@ -4,7 +4,6 @@
 local M = {}
 
 -- Font configuration for GUI
--- Neovide の起動時フォント (AppData/Roaming/neovide/config.toml) とフォント名・サイズを揃えること
 M.font = {
   family = "CaskaydiaCove Nerd Font Mono",
   default_size = 10,
