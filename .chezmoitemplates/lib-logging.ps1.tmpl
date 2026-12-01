@@ -42,3 +42,5 @@ function Test-DirectoryExists {
     param([string]$Path)
     return Test-Path -Path $Path -PathType Container
 }
+
+{{ template "lib-ca-bundle.ps1.tmpl" . }}

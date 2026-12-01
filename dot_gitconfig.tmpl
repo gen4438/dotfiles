@@ -29,6 +29,16 @@
 [init]
 	defaultBranch = main
 
+{{ if .proxy_ca_bundle -}}
+# TLS-inspecting proxy: use the CA bundle (data.proxy_ca_bundle)
+[http]
+{{- if eq .chezmoi.os "windows" }}
+	# schannel fails revocation checks on the proxy CA, so use OpenSSL
+	sslBackend = openssl
+{{- end }}
+	sslCAInfo = {{ .proxy_ca_bundle | replace "%USERPROFILE%" .chezmoi.homeDir | replace "\\" "/" }}
+
+{{ end -}}
 [push]
 	default = simple
 	

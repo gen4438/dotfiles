@@ -20,6 +20,7 @@
 {{- end -}}
 {{- $proxy_url := promptStringOnce . "proxy_url" "Proxy URL (leave empty for no proxy)" "" -}}
 {{- $no_proxy := promptStringOnce . "no_proxy" "No proxy list (comma-separated, leave empty for default)" "" -}}
+{{- $proxy_ca_bundle := promptStringOnce . "proxy_ca_bundle" "CA bundle PEM path for TLS-inspecting proxy (leave empty if none)" "" -}}
 
 {{- if eq .chezmoi.os "android" }}
 # Android/Termux specific configuration
@@ -42,4 +43,5 @@ encryption = "age"
     ssh_identity_file = {{ $ssh_identity_file | quote }}
     proxy_url = {{ $proxy_url | quote }}
     no_proxy = {{ $no_proxy | quote }}
+    proxy_ca_bundle = {{ $proxy_ca_bundle | quote }}
     profile = {{ $profile | quote }}
