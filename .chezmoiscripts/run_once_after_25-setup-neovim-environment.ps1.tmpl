@@ -98,21 +98,19 @@ if ($vcTools) {
 if (Test-Command nvim) {
     Log-Step "Checking Neovim providers..."
 
-    # Create a temporary vimrc to suppress warnings during health check
-    $tempVimrc = New-TemporaryFile
-    Set-Content -Path $tempVimrc -Value "set noloadplugins"
-
-    # Run health check for providers
+    # --clean: ユーザー設定とプラグインを読まずに provider だけ確認する
+    #   (一時 vimrc は不要。New-TemporaryFile は Utility モジュールが読めない環境で失敗する)
+    # headless の checkhealth は結果をバッファに書くだけなので、バッファ内容を stdout に出す
     try {
-        $healthOutput = nvim -u $tempVimrc.FullName --headless "+checkhealth provider" "+qa" 2>&1
-        $healthOutput | Select-String -Pattern "(python3|node|OK|WARNING|ERROR)" | ForEach-Object {
-            Write-Host $_.Line
+        $healthOutput = nvim --clean --headless "+checkhealth vim.provider" `
+            "+lua io.stdout:write(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n') .. '\n')" `
+            "+qa!" 2>$null
+        $healthOutput | Where-Object { "$_" -match '(Python 3|Node\.js|OK|WARNING|ERROR)' } | ForEach-Object {
+            Write-Host "  $_"
         }
     } catch {
         Log-Warning "Could not run Neovim health check: $_"
     }
-
-    Remove-Item -Path $tempVimrc -Force -ErrorAction SilentlyContinue
 } else {
     Log-Warning "Neovim not found in PATH"
     Log-Info "Install Neovim with: scoop install neovim"
