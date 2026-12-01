@@ -36,7 +36,9 @@
 	# schannel fails revocation checks on the proxy CA, so use OpenSSL
 	sslBackend = openssl
 {{- end }}
-	sslCAInfo = {{ .proxy_ca_bundle }}
+	# git は値の \ をエスケープとして解釈するため / に正規化してクォートする
+	# (古い init で保存された %USERPROFILE%\... / C:\... 形式の値にも対応)
+	sslCAInfo = "{{ .proxy_ca_bundle | replace "%USERPROFILE%" "~" | replace "\\" "/" | replace "\"" "" }}"
 
 {{ end -}}
 [push]
