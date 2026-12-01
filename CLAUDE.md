@@ -127,6 +127,7 @@ When adding new configurations, **always follow this planning process**:
 - **Cross-platform shebang**: Always use `{{ template "shebang-bash.tmpl" . }}` instead of hardcoded `#!/bin/bash`
 - **Handles Android/Termux**: Automatically uses correct bash path for different platforms
 - **Template location**: `.chezmoitemplates/shebang-bash.tmpl` provides consistent shebang across all scripts
+- **PowerShell scripts must be ASCII-only**: chezmoi runs `.ps1` scripts with Windows PowerShell 5.1, which reads BOM-less UTF-8 as the ANSI code page (cp932 on Japanese Windows). Multibyte characters (Japanese comments, em dashes, emoji) can swallow the following newline and comment out the next line, causing parse errors. Write comments and strings in `.chezmoiscripts/*.ps1.tmpl` and `.chezmoitemplates/*.ps1.tmpl` in English/ASCII.
 
 ## Best Practices
 
