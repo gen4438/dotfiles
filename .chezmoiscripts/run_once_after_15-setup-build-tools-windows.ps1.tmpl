@@ -19,7 +19,9 @@ $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 $hasVS = $false
 
 if (Test-Path $vsWhere) {
-    $vsPath = & $vsWhere -latest -property installationPath 2>$null
+    # -products * が無いと Build Tools 単体のインストールは検出されない。
+    # VC Tools (C/C++ コンパイラ) を含むインスタンスに限定する
+    $vsPath = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null
     if ($vsPath) {
         $hasVS = $true
         Log-Success "Visual Studio Build Tools already installed at: $vsPath"
