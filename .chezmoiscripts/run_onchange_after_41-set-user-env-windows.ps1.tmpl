@@ -12,8 +12,10 @@ $userEnv = [ordered]@{
     'POWERSHELL_UPDATECHECK' = 'Off'
 }
 
-# 社内プロキシの CA バンドル (data.proxy_ca_bundle 設定時のみ)
-foreach ($name in $CaBundleEnv.Keys) { $userEnv[$name] = $CaBundleEnv[$name] }
+# chezmoi config の [env] (プロキシ CA バンドルなど) をユーザー環境変数にも反映する
+{{- range $name, $value := .chezmoi.config.env }}
+$userEnv['{{ $name }}'] = '{{ $value | replace "'" "''" }}'
+{{- end }}
 
 foreach ($name in $userEnv.Keys) {
     $value = $userEnv[$name]

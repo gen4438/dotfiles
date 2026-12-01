@@ -20,7 +20,20 @@
 {{- end -}}
 {{- $proxy_url := promptStringOnce . "proxy_url" "Proxy URL (leave empty for no proxy)" "" -}}
 {{- $no_proxy := promptStringOnce . "no_proxy" "No proxy list (comma-separated, leave empty for default)" "" -}}
-{{- $proxy_ca_bundle := promptStringOnce . "proxy_ca_bundle" "CA bundle PEM path for TLS-inspecting proxy (leave empty if none)" "" -}}
+{{- /* proxy_ca_bundle: TLS インスペクションを行うプロキシ用の CA バンドル (PEM)。
+       SSL_CERT_FILE などは OS の証明書ストアを置き換えるため、プロキシ CA だけでなく
+       通常のルート CA も含むバンドルを指定する。
+       ~ / %USERPROFILE% を展開し、区切りを / に正規化して保存する */ -}}
+{{- $proxy_ca_bundle := promptStringOnce . "proxy_ca_bundle" "CA bundle PEM path for TLS-inspecting proxy, incl. public root CAs (leave empty if none)" "" -}}
+{{- if $proxy_ca_bundle -}}
+{{-   $proxy_ca_bundle = $proxy_ca_bundle | replace "%USERPROFILE%" "~" | replace "\\" "/" -}}
+{{-   if hasPrefix "~/" $proxy_ca_bundle -}}
+{{-     $proxy_ca_bundle = printf "%s%s" (.chezmoi.homeDir | replace "\\" "/") (trimPrefix "~" $proxy_ca_bundle) -}}
+{{-   end -}}
+{{-   if not (stat $proxy_ca_bundle) -}}
+{{-     fail (printf "proxy_ca_bundle: file not found: %s" $proxy_ca_bundle) -}}
+{{-   end -}}
+{{- end -}}
 
 {{- if eq .chezmoi.os "android" }}
 # Android/Termux specific configuration
@@ -45,3 +58,14 @@ encryption = "age"
     no_proxy = {{ $no_proxy | quote }}
     proxy_ca_bundle = {{ $proxy_ca_bundle | quote }}
     profile = {{ $profile | quote }}
+{{- if $proxy_ca_bundle }}
+
+# chezmoi が実行する全スクリプトに渡す環境変数。
+# Windows では run_onchange_after_41-set-user-env-windows でユーザー環境変数にも永続化する
+[env]
+    SSL_CERT_FILE = {{ $proxy_ca_bundle | quote }}
+    REQUESTS_CA_BUNDLE = {{ $proxy_ca_bundle | quote }}
+    PIP_CERT = {{ $proxy_ca_bundle | quote }}
+    NODE_EXTRA_CA_CERTS = {{ $proxy_ca_bundle | quote }}
+    CARGO_HTTP_CAINFO = {{ $proxy_ca_bundle | quote }}
+{{- end }}
