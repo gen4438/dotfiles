@@ -141,7 +141,15 @@ if (Test-Command uv) {
 if (Test-Command npm) {
     Log-Step "Updating npm global packages..."
 
-    $npmPackages = @("neovim", "@devcontainers/cli", "tree-sitter-cli")
+    # tree-sitter-cli は Scoop のネイティブ exe を使う。過去に npm で入れた版は
+    # nvim から起動できない .cmd/.ps1 ラッパーで、PATH 上で先に解決されうるため削除する
+    if (npm list -g tree-sitter-cli 2>&1 | Select-String "tree-sitter-cli@") {
+        Log-Running "Removing npm tree-sitter-cli (use Scoop's native tree-sitter instead)..."
+        npm uninstall -g tree-sitter-cli 2>&1 | Out-Null
+        Log-Success "npm tree-sitter-cli removed"
+    }
+
+    $npmPackages = @("neovim", "@devcontainers/cli")
     foreach ($pkg in $npmPackages) {
         try {
             if (npm list -g $pkg 2>&1 | Select-String $pkg) {

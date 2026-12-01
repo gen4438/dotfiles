@@ -62,45 +62,36 @@ if (Test-Command npm) {
     Log-Info "Install Node.js with: scoop install nodejs-lts"
 }
 
-# Setup tree-sitter-cli via cargo (installs native .exe)
-# Do NOT use npm: it installs shell-script wrappers that vim.system() (libuv)
-# cannot execute on Windows, causing ENOENT errors in nvim-treesitter.
-Log-Step "Setting up tree-sitter-cli..."
-if (Test-Command tree-sitter) {
-    Log-Success "tree-sitter-cli already installed"
+# Verify tree-sitter-cli (nvim-treesitter runs `tree-sitter build` to compile parsers)
+# It is installed via Scoop as a native .exe. Do NOT use npm: it installs .cmd/.ps1
+# wrappers that vim.system() (libuv) cannot execute on Windows, causing ENOENT.
+Log-Step "Verifying tree-sitter-cli..."
+$tsCommand = Get-Command tree-sitter -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $tsCommand) {
+    Log-Warning "tree-sitter-cli not found. Install with: scoop install tree-sitter"
+} elseif ([System.IO.Path]::GetExtension($tsCommand.Source) -ne ".exe") {
+    Log-Warning "tree-sitter resolves to a non-native wrapper: $($tsCommand.Source)"
+    Log-Info "Remove it with: npm uninstall -g tree-sitter-cli (then: scoop install tree-sitter)"
 } else {
-    $tsInstalled = $false
-
-    if (Test-Command cargo) {
-        Log-Running "Installing tree-sitter-cli via cargo..."
-        try {
-            cargo install tree-sitter-cli
-            $tsInstalled = $true
-            Log-Success "tree-sitter-cli installed via cargo"
-        } catch {
-            Log-Warning "Failed to install tree-sitter-cli via cargo: $_"
-        }
-    }
-
-    if (-not $tsInstalled) {
-        Log-Warning "Could not install tree-sitter-cli (requires cargo)"
-        Log-Info "Install with: scoop install rustup; rustup install stable"
-    }
+    Log-Success "tree-sitter-cli available: $($tsCommand.Source)"
 }
 
-# Verify C compiler availability for tree-sitter parser compilation
+# Verify C compiler for tree-sitter parser compilation
+# The official tree-sitter CLI is an MSVC build, and its `cc` crate looks for
+# cl.exe (Visual Studio Build Tools). gcc/clang on PATH are not used unless CC is set.
 Log-Step "Verifying C compiler for tree-sitter..."
-if (Test-Command gcc) {
-    $gccVersion = gcc --version 2>&1 | Select-Object -First 1
-    Log-Success "gcc available: $gccVersion"
-} elseif (Test-Command clang) {
-    $clangVersion = clang --version 2>&1 | Select-Object -First 1
-    Log-Success "clang available: $clangVersion"
-} elseif (Test-Command cl) {
-    Log-Success "MSVC cl.exe available"
+$vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$vcTools = $null
+if (Test-Path $vsWhere) {
+    $vcTools = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null
+}
+if ($vcTools) {
+    Log-Success "MSVC (VC Tools) available: $vcTools"
+} elseif ($env:CC) {
+    Log-Success "CC is set: $env:CC"
 } else {
-    Log-Warning "No C compiler found. tree-sitter parsers may fail to compile."
-    Log-Info "Run the build tools setup script or install MSYS2 toolchain"
+    Log-Warning "MSVC C++ build tools not found. tree-sitter parsers will fail to compile."
+    Log-Info "Run the build tools setup script (run_once_after_15) or install Visual Studio Build Tools with the C++ workload"
 }
 
 # Install Neovim providers health check

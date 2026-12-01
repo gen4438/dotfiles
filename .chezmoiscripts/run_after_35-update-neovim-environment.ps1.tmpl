@@ -25,10 +25,10 @@ if (Test-Command python.exe) {
 if (Test-Command npm) {
     Log-Running "Updating Node.js packages for Neovim..."
     try {
-        npm update -g neovim tree-sitter-cli
+        npm update -g neovim
         if ($LASTEXITCODE -ne 0) {
             # If update fails, try install
-            npm install -g neovim tree-sitter-cli
+            npm install -g neovim
         }
         Log-Success "Neovim Node.js packages updated"
     } catch {
