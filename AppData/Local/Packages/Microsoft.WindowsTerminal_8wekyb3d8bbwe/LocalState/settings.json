@@ -14,7 +14,7 @@
     ],
     "copyFormatting": "none",
     "copyOnSelect": false,
-    "defaultProfile": "{d3b2a1c4-9876-4abc-8def-500000000001}",
+    "defaultProfile": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
     "disabledProfileSources": 
     [
         "Windows.Terminal.Azure",
@@ -115,14 +115,6 @@
         "list": 
         [
             {
-                "commandline": "pwsh -NoExit -Command \"psmux new -A -s main\"",
-                "guid": "{d3b2a1c4-9876-4abc-8def-500000000001}",
-                "hidden": false,
-                "icon": "ms-appx:///ProfileIcons/pwsh.png",
-                "name": "psmux",
-                "startingDirectory": "%USERPROFILE%"
-            },
-            {
                 "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
                 "hidden": false,
                 "name": "PowerShell",
@@ -157,6 +149,14 @@
                 "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
                 "hidden": false,
                 "name": "\u30b3\u30de\u30f3\u30c9 \u30d7\u30ed\u30f3\u30d7\u30c8"
+            },
+            {
+                "commandline": "pwsh -NoExit -Command \"psmux new -A -s main\"",
+                "guid": "{d3b2a1c4-9876-4abc-8def-500000000001}",
+                "hidden": false,
+                "icon": "ms-appx:///ProfileIcons/pwsh.png",
+                "name": "psmux",
+                "startingDirectory": "%USERPROFILE%"
             }
         ]
     },
