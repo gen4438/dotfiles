@@ -67,18 +67,28 @@ foreach ($p in $possiblePaths) {
     }
 }
 
+$msys2Failed = $false
 if ($msys2Root) {
     Log-Success "MSYS2 found at: $msys2Root"
 
     $bash = "$msys2Root\usr\bin\bash.exe"
 
+    # Remove a stale pacman lock left by an interrupted run (only when pacman is not running)
+    $dbLock = "$msys2Root\var\lib\pacman\db.lck"
+    if ((Test-Path $dbLock) -and -not (Get-Process -Name pacman -ErrorAction SilentlyContinue)) {
+        Log-Warning "Removing stale pacman lock: $dbLock"
+        Remove-Item -Path $dbLock -Force
+    }
+
     # Initialize MSYS2 keyring and update package database
+    # Native command failures do not throw, so check $LASTEXITCODE
     Log-Running "Updating MSYS2 package database..."
-    try {
-        & $bash -lc "pacman-key --init 2>/dev/null; pacman-key --populate msys2 2>/dev/null; pacman -Sy --noconfirm" 2>$null
+    & $bash -lc "pacman-key --init 2>/dev/null; pacman-key --populate msys2 2>/dev/null; pacman -Sy --noconfirm"
+    if ($LASTEXITCODE -eq 0) {
         Log-Success "MSYS2 package database updated"
-    } catch {
-        Log-Warning "Failed to update MSYS2 package database: $_"
+    } else {
+        Log-Warning "Failed to update MSYS2 package database (exit $LASTEXITCODE)"
+        $msys2Failed = $true
     }
 
     # Install MinGW-w64 toolchain and development packages
@@ -95,12 +105,18 @@ if ($msys2Root) {
     )
     $packageList = $msys2Packages -join " "
 
-    try {
+    if (-not $msys2Failed) {
         & $bash -lc "pacman -S --noconfirm --needed $packageList"
-        Log-Success "MSYS2 development packages installed"
-    } catch {
-        Log-Warning "Failed to install some MSYS2 packages: $_"
+        if ($LASTEXITCODE -eq 0) {
+            Log-Success "MSYS2 development packages installed"
+        } else {
+            Log-Warning "Failed to install some MSYS2 packages (exit $LASTEXITCODE)"
+            $msys2Failed = $true
+        }
     }
+
+    # pacman-key starts gpg-agent/dirmngr; stop them so they do not keep MSYS2 files busy
+    & $bash -lc "gpgconf --kill all 2>/dev/null"
 
     # Add MSYS2 MinGW64 bin to user PATH
     $mingwBin = "$msys2Root\mingw64\bin"
@@ -193,6 +209,12 @@ if (Test-Command cl) {
     Log-Success "clang available (note: do not set as CC with msvc Rust target)"
 } else {
     Log-Warning "No C compiler found. Install Visual Studio Build Tools."
+}
+
+if ($msys2Failed) {
+    # Fail so that chezmoi re-runs this run_once script on the next apply
+    Log-Error "MSYS2 package setup failed (check proxy / CA settings). This script will re-run on the next chezmoi apply."
+    exit 1
 }
 
 Log-Success "Build tools setup completed"

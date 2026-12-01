@@ -1,0 +1,93 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Configure proxy settings and the proxy CA bundle for MSYS2
+# Runs before run_once_after_15 (pacman) so package downloads work behind the proxy.
+# proxy_url: {{ .proxy_url }}
+# no_proxy: {{ .no_proxy }}
+# proxy_ca_bundle: {{ get . "proxy_ca_bundle" }}
+
+{{ template "lib-logging.ps1.tmpl" . }}
+
+Log-Step "Configuring MSYS2 proxy settings..."
+
+# Find MSYS2 installation
+$msys2Root = $null
+$possiblePaths = @(
+    "$env:USERPROFILE\scoop\apps\msys2\current",
+    "C:\msys64",
+    "C:\msys32"
+)
+
+foreach ($p in $possiblePaths) {
+    if (Test-Path "$p\etc\profile.d") {
+        $msys2Root = $p
+        break
+    }
+}
+
+if (-not $msys2Root) {
+    Log-Warning "MSYS2 not found, skipping proxy configuration"
+    exit 0
+}
+
+$proxyFile = "$msys2Root\etc\profile.d\proxy.sh"
+{{ if .proxy_url }}
+$proxyUrl = {{ .proxy_url | quote }}
+{{ if .no_proxy -}}
+$noProxy = {{ .no_proxy | quote }}
+{{ else -}}
+$noProxy = "localhost,127.0.0.1,::1"
+{{ end -}}
+
+$proxyScript = @"
+# Proxy settings (managed by chezmoi)
+export http_proxy="$proxyUrl"
+export https_proxy="$proxyUrl"
+export HTTP_PROXY="$proxyUrl"
+export HTTPS_PROXY="$proxyUrl"
+export no_proxy="$noProxy"
+export NO_PROXY="$noProxy"
+"@
+
+Log-Running "Writing proxy configuration to $proxyFile"
+# bash needs LF line endings and no BOM (Set-Content -Encoding UTF8 adds a BOM on PS 5.1)
+$proxyScript = ($proxyScript -replace "`r`n", "`n") + "`n"
+[System.IO.File]::WriteAllText($proxyFile, $proxyScript, (New-Object System.Text.UTF8Encoding $false))
+Log-Success "MSYS2 proxy configured: $proxyUrl"
+{{ else }}
+# No proxy configured - remove proxy script if it exists
+if (Test-Path $proxyFile) {
+    Remove-Item -Path $proxyFile -Force
+    Log-Success "MSYS2 proxy configuration removed (no proxy set)"
+} else {
+    Log-Success "No proxy configured (skipped)"
+}
+{{ end -}}
+
+# -----------------------------------------------------------------------------
+# Proxy CA bundle -> MSYS2 trust store (used by pacman/curl/git inside MSYS2)
+# -----------------------------------------------------------------------------
+$anchorDir = "$msys2Root\etc\pki\ca-trust\source\anchors"
+$anchorFile = "$anchorDir\chezmoi-proxy-ca.pem"
+$bash = "$msys2Root\usr\bin\bash.exe"
+{{ if get . "proxy_ca_bundle" -}}
+$caBundle = '{{ .proxy_ca_bundle | replace "'" "''" }}'
+if (-not (Test-Path $caBundle -PathType Leaf)) {
+    Log-Error "Proxy CA bundle not found: $caBundle"
+    exit 1
+}
+New-Item -ItemType Directory -Path $anchorDir -Force | Out-Null
+Copy-Item -Path $caBundle -Destination $anchorFile -Force
+& $bash -lc "update-ca-trust"
+if ($LASTEXITCODE -ne 0) {
+    Log-Error "update-ca-trust failed in MSYS2"
+    exit 1
+}
+Log-Success "Proxy CA bundle added to MSYS2 trust store"
+{{- else -}}
+if (Test-Path $anchorFile) {
+    Remove-Item -Path $anchorFile -Force
+    & $bash -lc "update-ca-trust"
+    Log-Success "Proxy CA bundle removed from MSYS2 trust store"
+}
+{{- end }}
+{{- end }}
