@@ -5,7 +5,7 @@ local M = {}
 
 -- Font configuration for GUI
 M.font = {
-  family = "CaskaydiaCove NF",
+  family = "CaskaydiaCove Nerd Font Mono",
   default_size = 10,
   current_size = 10,
 }
