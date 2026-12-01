@@ -5,14 +5,14 @@
 {{ template "lib-logging.ps1.tmpl" . }}
 
 $userEnv = [ordered]@{
-    # pwsh 7 の起動時アップデート通知を無効化する。
-    # 狭いウィンドウ/psmux ペインで通知を描画すると ConsoleHost が
-    # String.PadRight の負数引数で FailFast してクラッシュするため。
-    # (プロセス起動前に必要なのでプロファイルではなくユーザー環境変数で設定する)
+    # Disable the pwsh 7 update notification at startup.
+    # Rendering it in a narrow window / psmux pane makes ConsoleHost FailFast
+    # (String.PadRight with a negative argument) and crash.
+    # (Needed before the process starts, so set it as a user env var, not in the profile)
     'POWERSHELL_UPDATECHECK' = 'Off'
 }
 
-# chezmoi config の [env] (プロキシ CA バンドルなど) をユーザー環境変数にも反映する
+# Also persist chezmoi config [env] (e.g. proxy CA bundle) as user environment variables
 {{- range $name, $value := .chezmoi.config.env }}
 $userEnv['{{ $name }}'] = '{{ $value | replace "'" "''" }}'
 {{- end }}

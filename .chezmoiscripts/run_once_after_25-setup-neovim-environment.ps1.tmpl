@@ -98,9 +98,9 @@ if ($vcTools) {
 if (Test-Command nvim) {
     Log-Step "Checking Neovim providers..."
 
-    # --clean: ユーザー設定とプラグインを読まずに provider だけ確認する
-    #   (一時 vimrc は不要。New-TemporaryFile は Utility モジュールが読めない環境で失敗する)
-    # headless の checkhealth は結果をバッファに書くだけなので、バッファ内容を stdout に出す
+    # --clean: check providers without loading user config or plugins
+    #   (no temp vimrc needed; New-TemporaryFile fails when the Utility module cannot load)
+    # Headless checkhealth only writes to a buffer, so print the buffer to stdout
     try {
         $healthOutput = nvim --clean --headless "+checkhealth vim.provider" `
             "+lua io.stdout:write(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n') .. '\n')" `

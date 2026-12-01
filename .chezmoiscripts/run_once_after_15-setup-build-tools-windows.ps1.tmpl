@@ -19,8 +19,8 @@ $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 $hasVS = $false
 
 if (Test-Path $vsWhere) {
-    # -products * が無いと Build Tools 単体のインストールは検出されない。
-    # VC Tools (C/C++ コンパイラ) を含むインスタンスに限定する
+    # Without -products *, a standalone Build Tools install is not detected.
+    # Require the VC Tools component (C/C++ compiler).
     $vsPath = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null
     if ($vsPath) {
         $hasVS = $true
@@ -171,7 +171,7 @@ if (Test-Command rustup) {
 }
 
 # =============================================================================
-# CC Environment Variable — intentionally NOT set
+# CC Environment Variable - intentionally NOT set
 # =============================================================================
 # Do not set CC globally. With MSVC installed, cc-rs (cargo) and tree-sitter
 # auto-detect cl.exe. Setting CC=clang breaks cargo builds for msvc targets
