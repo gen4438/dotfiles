@@ -1,7 +1,6 @@
 # Chezmoi Dotfiles TODO
 
 - [ ] neovim 設定を整理
-  - [ ] gp.nvim
   - [ ] parrot.nvim
   - [ ] copilot
   - [ ] https://github.com/yetone/avante.nvim

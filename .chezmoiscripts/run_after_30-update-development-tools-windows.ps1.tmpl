@@ -119,7 +119,7 @@ if (Test-Command uv) {
     }
 
     # Upgrade installed uv tools
-    $uvTools = @("ruff", "ipython")
+    $uvTools = @("ruff", "ipython", "tombi")
     foreach ($tool in $uvTools) {
         try {
             $uvToolList = (uv tool list 2>&1) -join "`n"
