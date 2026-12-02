@@ -6,7 +6,7 @@
     { "id": "7zip.7zip" },
     { "id": "voidtools.Everything" },
     { "id": "voidtools.Everything.Cli" },
-    { "id": "Google.Chrome" },
+    { "id": "Google.Chrome", "install": false },
     { "id": "Google.JapaneseIME", "install": false }
   ]
 }
