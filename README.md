@@ -159,7 +159,7 @@ Use the manual update commands periodically to keep everything current.
   - RHEL/Fedora: Uses dnf with EPEL repository
   - Arch/Manjaro: Uses pacman with AUR support
 - **macOS**: Core utils, modern CLI tools, development environment via Homebrew
-- **Windows**: Git, Python, Node.js, VSCode, PowerToys via winget
+- **Windows**: CLI/dev tools via Scoop (`scripts/packages/scoop.json`), GUI apps such as PowerShell 7, VSCode, PowerToys, 7-Zip, Everything and Chrome via winget (`scripts/packages/winget.json`)
 - **Termux**: Mobile development environment with adapted packages (development tool scripts are automatically skipped due to filesystem limitations)
 
 ### Development Tools (automatically managed)
