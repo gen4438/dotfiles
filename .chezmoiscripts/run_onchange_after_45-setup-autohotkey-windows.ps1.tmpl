@@ -10,13 +10,42 @@ $ErrorActionPreference = "Stop"
 Log-Info "Setting up AutoHotkey scripts..."
 
 # AutoHotkey v2 is installed via Scoop (scripts/packages/scoop.json)
-$prefix = $null
-if (Test-Command scoop) {
-    $prefix = scoop prefix autohotkey 2>$null
+function Get-AutoHotkeyPrefix {
+    $out = scoop prefix autohotkey 2>$null | Select-Object -Last 1
+    if ($LASTEXITCODE -eq 0 -and $out -and (Test-Path $out)) { return "$out" }
+    return $null
 }
-$ahkExe = if ($prefix) { Join-Path $prefix "v2\AutoHotkey64.exe" } else { $null }
-if (-not $ahkExe -or -not (Test-Path $ahkExe)) {
-    Log-Warning "AutoHotkey v2 not found (scoop install extras/autohotkey); skipping"
+
+function Find-AutoHotkey([string]$Prefix) {
+    # Usually <prefix>\v2\AutoHotkey64.exe, but search the tree in case the layout differs
+    foreach ($name in @("AutoHotkey64.exe", "AutoHotkey32.exe")) {
+        $exe = Get-ChildItem -Path $Prefix -Recurse -Filter $name -File -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+        if ($exe) { return $exe.FullName }
+    }
+    return $null
+}
+
+if (-not (Test-Command scoop)) {
+    Log-Warning "Scoop not found; cannot set up AutoHotkey"
+    exit 0
+}
+
+$prefix = Get-AutoHotkeyPrefix
+if (-not $prefix) {
+    Log-Running "AutoHotkey is not installed; installing via Scoop..."
+    scoop install extras/autohotkey
+    $prefix = Get-AutoHotkeyPrefix
+}
+if (-not $prefix) {
+    Log-Warning "AutoHotkey installation not found (scoop install extras/autohotkey failed?); skipping"
+    exit 0
+}
+
+$ahkExe = Find-AutoHotkey $prefix
+if (-not $ahkExe) {
+    Log-Warning "AutoHotkey64.exe not found under $prefix; skipping"
+    Get-ChildItem -Path $prefix -ErrorAction SilentlyContinue | ForEach-Object { Log-Info "  $($_.Name)" }
     exit 0
 }
 Log-Success "AutoHotkey found: $ahkExe"
