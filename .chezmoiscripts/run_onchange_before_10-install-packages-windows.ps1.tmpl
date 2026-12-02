@@ -183,11 +183,21 @@ if (-not (Test-Command winget)) {
 
 # Enable PowerShell execution policy for current user
 Log-Step "Setting PowerShell execution policy..."
-try {
-    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-    Log-Success "PowerShell execution policy set successfully"
-} catch {
-    Log-Warning "Failed to set PowerShell execution policy: $_"
+if ((Get-ExecutionPolicy -Scope CurrentUser) -eq 'RemoteSigned') {
+    Log-Info "PowerShell execution policy is already RemoteSigned for CurrentUser"
+} else {
+    try {
+        Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+        Log-Success "PowerShell execution policy set successfully"
+    } catch {
+        # Set-ExecutionPolicy throws even on success when a more specific scope
+        # (e.g. Process = Bypass inherited from the caller) overrides it
+        if ((Get-ExecutionPolicy -Scope CurrentUser) -eq 'RemoteSigned') {
+            Log-Success "PowerShell execution policy set (overridden by a more specific scope in this session)"
+        } else {
+            Log-Warning "Failed to set PowerShell execution policy: $_"
+        }
+    }
 }
 
 # Install PowerShell modules
