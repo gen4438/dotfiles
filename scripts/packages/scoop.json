@@ -30,11 +30,17 @@
     "rustup",
     "tree-sitter",
     "CascadiaCode-NF-Mono",
-    "autohotkey"
+    "autohotkey",
+    "vcxsrv",
+    "psmux"
   ],
   "buckets": [
     "extras",
     "main",
-    "nerd-fonts"
+    "nerd-fonts",
+    {
+      "name": "psmux",
+      "url": "https://github.com/psmux/scoop-psmux"
+    }
   ]
 }

@@ -2,6 +2,7 @@
 # Install essential packages for Windows development environment
 # This script is refactored to use common libraries
 # scoop.json hash: {{ include "scripts/packages/scoop.json" | sha256sum }}
+# winget.json hash: {{ include "scripts/packages/winget.json" | sha256sum }}
 
 $ErrorActionPreference = "Stop"
 
@@ -61,13 +62,25 @@ Log-Step "Adding Scoop buckets..."
 $bucketsAdded = 0
 $bucketsFailed = 0
 
-foreach ($bucket in $config.buckets) {
+# Each entry is a known bucket name ("extras") or {"name": ..., "url": ...} for a custom bucket
+foreach ($entry in $config.buckets) {
+    if ($entry -is [string]) {
+        $bucket = $entry
+        $bucketUrl = $null
+    } else {
+        $bucket = $entry.name
+        $bucketUrl = $entry.url
+    }
     try {
         if ($bucket -in (Get-ScoopBucketNames)) {
             Log-Success "Bucket already added: $bucket"
             continue
         }
-        scoop bucket add $bucket
+        if ($bucketUrl) {
+            scoop bucket add $bucket $bucketUrl
+        } else {
+            scoop bucket add $bucket
+        }
         if ($bucket -in (Get-ScoopBucketNames)) {
             Log-Success "Added bucket: $bucket"
             $bucketsAdded++
@@ -117,6 +130,54 @@ foreach ($app in $config.apps) {
 Log-Info "Installed $appsInstalled new package(s)"
 if ($appsFailed -gt 0) {
     Log-Warning "Failed to install $appsFailed package(s)"
+}
+
+# Install winget packages
+# Apps that need a real installer (services, shell extensions, auto-start) come from winget.
+# Entries with "install": false are only upgraded (run_after_30) when already present.
+Log-Step "Installing packages with winget..."
+$wingetFile = "{{ .chezmoi.sourceDir }}\scripts\packages\winget.json"
+
+if (-not (Test-Command winget)) {
+    Log-Warning "winget not found, skipping winget packages"
+} elseif (-not (Test-Path $wingetFile)) {
+    Log-Warning "Package configuration not found: $wingetFile"
+} else {
+    $wingetConfig = Get-Content $wingetFile | ConvertFrom-Json
+    $wingetInstalled = 0
+    $wingetFailed = 0
+
+    foreach ($pkg in $wingetConfig.packages) {
+        if ($pkg.install -eq $false) {
+            continue
+        }
+        $id = $pkg.id
+        winget list --id $id --exact --accept-source-agreements 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Log-Info "$id is already installed"
+            continue
+        }
+
+        Log-Running "Installing $id..."
+        $wingetArgs = @("install", "--id", $id, "--exact", "--silent",
+            "--accept-source-agreements", "--accept-package-agreements")
+        if ($pkg.scope) {
+            $wingetArgs += @("--scope", $pkg.scope)
+        }
+        winget @wingetArgs
+        if ($LASTEXITCODE -eq 0) {
+            Log-Success "$id installed successfully"
+            $wingetInstalled++
+        } else {
+            Log-Warning "Failed to install $id (winget exit code: $LASTEXITCODE)"
+            $wingetFailed++
+        }
+    }
+
+    Log-Info "Installed $wingetInstalled new winget package(s)"
+    if ($wingetFailed -gt 0) {
+        Log-Warning "Failed to install $wingetFailed winget package(s)"
+    }
 }
 
 # Enable PowerShell execution policy for current user
