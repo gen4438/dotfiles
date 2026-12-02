@@ -44,7 +44,10 @@ if (Test-Command uv) {
 # Install uv tools
 if (Test-Command uv) {
     Log-Step "Installing uv tools..."
-    $uvTools = @("ruff", "ipython")
+    # tombi: TOML language server used by coc-toml. coc-toml's built-in downloader
+    # ignores HTTP(S)_PROXY and fails behind a proxy, so install it via uv instead
+    # (uv honors the proxy settings and puts a native tombi.exe on PATH).
+    $uvTools = @("ruff", "ipython", "tombi")
 
     $ErrorActionPreference = "Continue"
     $uvToolList = (uv tool list 2>&1) -join "`n"
