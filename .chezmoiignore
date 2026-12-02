@@ -130,6 +130,8 @@ packages/termux.txt
 {{- if ne .chezmoi.os "windows" }}
 # Exclude psmux config on non-Windows (psmux is Windows-only)
 .psmux.conf
+# AutoHotkey scripts (Windows-only)
+.config/autohotkey/
 {{- end }}
 
 

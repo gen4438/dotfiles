@@ -29,7 +29,8 @@
     "ninja",
     "rustup",
     "tree-sitter",
-    "CascadiaCode-NF-Mono"
+    "CascadiaCode-NF-Mono",
+    "autohotkey"
   ],
   "buckets": [
     "extras",
