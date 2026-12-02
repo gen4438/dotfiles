@@ -80,14 +80,19 @@ if ($msys2Root) {
         Remove-Item -Path $dbLock -Force
     }
 
-    # Initialize MSYS2 keyring and update package database
+    # Initialize MSYS2 keyring and do a full system upgrade.
+    # A plain "pacman -Sy" followed by "-S" is a partial upgrade and breaks when
+    # upstream renames/splits packages (e.g. gcc-libs -> libgcc/cc-libs).
+    # The first -Syu may only update core packages (msys2-runtime, pacman) and
+    # kill the MSYS2 processes, so run -Su a second time to finish the upgrade.
     # Native command failures do not throw, so check $LASTEXITCODE
-    Log-Running "Updating MSYS2 package database..."
-    & $bash -lc "pacman-key --init 2>/dev/null; pacman-key --populate msys2 2>/dev/null; pacman -Sy --noconfirm"
+    Log-Running "Upgrading MSYS2 packages..."
+    & $bash -lc "pacman-key --init 2>/dev/null; pacman-key --populate msys2 2>/dev/null; pacman -Syu --noconfirm --disable-download-timeout"
+    & $bash -lc "pacman -Su --noconfirm --disable-download-timeout"
     if ($LASTEXITCODE -eq 0) {
-        Log-Success "MSYS2 package database updated"
+        Log-Success "MSYS2 packages upgraded"
     } else {
-        Log-Warning "Failed to update MSYS2 package database (exit $LASTEXITCODE)"
+        Log-Warning "Failed to upgrade MSYS2 packages (exit $LASTEXITCODE)"
         $msys2Failed = $true
     }
 
