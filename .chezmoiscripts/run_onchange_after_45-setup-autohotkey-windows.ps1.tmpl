@@ -6,6 +6,7 @@ $ErrorActionPreference = "Stop"
 
 # Include common libraries
 {{ template "lib-logging.ps1.tmpl" . }}
+{{ template "lib-fix-psmodulepath.ps1.tmpl" . }}
 
 Log-Info "Setting up AutoHotkey scripts..."
 

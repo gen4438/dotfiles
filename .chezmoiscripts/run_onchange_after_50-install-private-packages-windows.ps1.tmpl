@@ -5,6 +5,7 @@
 $ErrorActionPreference = "Stop"
 
 {{ template "lib-logging.ps1.tmpl" . }}
+{{ template "lib-fix-psmodulepath.ps1.tmpl" . }}
 
 Log-Info "Installing private profile packages..."
 

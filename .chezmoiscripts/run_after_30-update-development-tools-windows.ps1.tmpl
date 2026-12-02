@@ -7,6 +7,7 @@ $ErrorActionPreference = "Continue"
 
 # Include common libraries
 {{ template "lib-logging.ps1.tmpl" . }}
+{{ template "lib-fix-psmodulepath.ps1.tmpl" . }}
 
 Log-Info "Updating development tools for Windows..."
 
