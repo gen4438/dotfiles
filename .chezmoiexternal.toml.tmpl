@@ -206,6 +206,16 @@
     refreshPeriod = "168h"
 {{- end }}
 
+{{- if eq .chezmoi.os "windows" }}
+# VirtualDesktopAccessor - DLL used by AutoHotkey to move windows between virtual desktops
+# Pinned (not "latest"): AutoHotkey keeps the DLL loaded, so an automatic update would fail
+# to overwrite it. Releases are Windows-build specific; bump this when Windows breaks it.
+# https://github.com/Ciantic/VirtualDesktopAccessor/releases
+[".config/autohotkey/VirtualDesktopAccessor.dll"]
+    type = "file"
+    url = "https://github.com/Ciantic/VirtualDesktopAccessor/releases/download/2024-12-16-windows11/VirtualDesktopAccessor.dll"
+{{- end }}
+
 {{- if or (eq .chezmoi.os "linux") (eq .chezmoi.os "darwin") }}
 # Development repositories for reference and contribution
 ["Sources/github-markdown-css"]

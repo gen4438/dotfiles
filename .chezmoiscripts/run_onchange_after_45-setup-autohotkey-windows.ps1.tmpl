@@ -1,0 +1,58 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Register AutoHotkey scripts to run at logon and (re)start them
+# virtual-desktop.ahk hash: {{ include "dot_config/autohotkey/virtual-desktop.ahk" | sha256sum }}
+
+$ErrorActionPreference = "Stop"
+
+# Include common libraries
+{{ template "lib-logging.ps1.tmpl" . }}
+
+Log-Info "Setting up AutoHotkey scripts..."
+
+# AutoHotkey v2 is installed via Scoop (scripts/packages/scoop.json)
+$prefix = $null
+if (Test-Command scoop) {
+    $prefix = scoop prefix autohotkey 2>$null
+}
+$ahkExe = if ($prefix) { Join-Path $prefix "v2\AutoHotkey64.exe" } else { $null }
+if (-not $ahkExe -or -not (Test-Path $ahkExe)) {
+    Log-Warning "AutoHotkey v2 not found (scoop install extras/autohotkey); skipping"
+    exit 0
+}
+Log-Success "AutoHotkey found: $ahkExe"
+
+$scriptPath = Join-Path $env:USERPROFILE ".config\autohotkey\virtual-desktop.ahk"
+$dllPath = Join-Path $env:USERPROFILE ".config\autohotkey\VirtualDesktopAccessor.dll"
+if (-not (Test-Path $scriptPath)) {
+    Log-Warning "Script not found: $scriptPath; skipping"
+    exit 0
+}
+if (-not (Test-Path $dllPath)) {
+    Log-Warning "VirtualDesktopAccessor.dll not found: $dllPath (run 'chezmoi apply' again)"
+}
+
+# Startup shortcut so the script runs at logon
+Log-Step "Registering virtual-desktop.ahk at startup..."
+$startupDir = [Environment]::GetFolderPath("Startup")
+$shortcutPath = Join-Path $startupDir "virtual-desktop.ahk.lnk"
+try {
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($shortcutPath)
+    $shortcut.TargetPath = $ahkExe
+    $shortcut.Arguments = "`"$scriptPath`""
+    $shortcut.WorkingDirectory = Split-Path $scriptPath
+    $shortcut.Save()
+    Log-Success "Startup shortcut created: $shortcutPath"
+} catch {
+    Log-Warning "Failed to create startup shortcut: $_"
+}
+
+# Start (or reload; #SingleInstance Force replaces a running instance)
+Log-Running "Starting virtual-desktop.ahk..."
+try {
+    Start-Process -FilePath $ahkExe -ArgumentList "`"$scriptPath`"" -WorkingDirectory (Split-Path $scriptPath)
+    Log-Success "virtual-desktop.ahk started (Ctrl+Shift+Win+Left/Right)"
+} catch {
+    Log-Warning "Failed to start virtual-desktop.ahk: $_"
+}
+{{- end }}
