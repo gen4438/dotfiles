@@ -23,17 +23,57 @@
 {{- /* proxy_ca_bundle: TLS インスペクションを行うプロキシ用の CA バンドル (PEM)。
        SSL_CERT_FILE などは OS の証明書ストアを置き換えるため、プロキシ CA だけでなく
        通常のルート CA も含むバンドルを指定する。
-       ~ / %USERPROFILE% を展開し、区切りを / に正規化して保存する */ -}}
+       貼り付け方の揺れを吸収し、/ 区切りの絶対パスに正規化して保存する:
+         - 前後の空白・改行、"..." / '...' の引用符 (エクスプローラーの「パスのコピー」など)
+         - file:///C:/... 形式の URI (ブラウザのアドレスバーからのコピー)
+         - ホーム: ~ / %USERPROFILE% / %HOMEDRIVE%%HOMEPATH% / $env:USERPROFILE / $HOME / ${HOME}
+         - その他の環境変数: %VAR% / $env:VAR / ${VAR} / $VAR
+         - \ 区切りと \\ のような重複区切り (先頭の // は UNC として残す)
+         - Windows 上の MSYS2 / Git Bash / Cygwin / WSL 形式 (/c/..., /cygdrive/c/..., /mnt/c/...) */ -}}
 {{- $proxy_ca_bundle := promptStringOnce . "proxy_ca_bundle" "CA bundle PEM path for TLS-inspecting proxy, incl. public root CAs (leave empty if none)" "" -}}
-{{- if $proxy_ca_bundle -}}
-{{-   $proxy_ca_bundle = $proxy_ca_bundle | replace "%USERPROFILE%" "~" | replace "\\" "/" -}}
-{{-   if hasPrefix "~/" $proxy_ca_bundle -}}
-{{-     $proxy_ca_bundle = printf "%s%s" (.chezmoi.homeDir | replace "\\" "/") (trimPrefix "~" $proxy_ca_bundle) -}}
+{{- $ca_input := $proxy_ca_bundle -}}
+{{- $ca := $ca_input | trim | trimAll "\"'" | trim -}}
+{{- if $ca -}}
+{{-   $is_windows := eq .chezmoi.os "windows" -}}
+{{-   $home := .chezmoi.homeDir | replace "\\" "/" -}}
+{{-   if regexMatch "(?i)^file:" $ca -}}
+{{-     $ca = regexReplaceAll "(?i)^file:/*([A-Za-z]:)" $ca "${1}" -}}
+{{-     $ca = regexReplaceAll "(?i)^file:/*" $ca "/" | replace "%20" " " -}}
 {{-   end -}}
-{{-   if not (stat $proxy_ca_bundle) -}}
-{{-     fail (printf "proxy_ca_bundle: file not found: %s" $proxy_ca_bundle) -}}
+{{-   $ca = regexReplaceAll "(?i)^(~|%USERPROFILE%|%HOMEDRIVE%%HOMEPATH%|\\$env:USERPROFILE|\\$env:HOME|\\$\\{HOME\\}|\\$HOME)([/\\\\]|$)" $ca (printf "%s${2}" $home) -}}
+{{-   range $m := regexFindAll "%[A-Za-z_][A-Za-z0-9_()]*%" $ca -1 -}}
+{{-     $v := env (trimAll "%" $m) -}}
+{{-     if $v }}{{ $ca = replace $m $v $ca }}{{ end -}}
+{{-   end -}}
+{{-   range $m := regexFindAll "(?i)\\$env:[A-Za-z_][A-Za-z0-9_]*" $ca -1 -}}
+{{-     $v := env (regexReplaceAll "(?i)^\\$env:" $m "") -}}
+{{-     if $v }}{{ $ca = replace $m $v $ca }}{{ end -}}
+{{-   end -}}
+{{-   range $m := regexFindAll "\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}" $ca -1 -}}
+{{-     $v := env (trimAll "${}" $m) -}}
+{{-     if $v }}{{ $ca = replace $m $v $ca }}{{ end -}}
+{{-   end -}}
+{{-   range $m := regexFindAll "\\$[A-Za-z_][A-Za-z0-9_]*" $ca -1 -}}
+{{-     $v := env (trimPrefix "$" $m) -}}
+{{-     if $v }}{{ $ca = replace $m $v $ca }}{{ end -}}
+{{-   end -}}
+{{-   $ca = $ca | replace "\\" "/" -}}
+{{-   if $is_windows -}}
+{{-     $ca = regexReplaceAll "^/(?:mnt/|cygdrive/)?([A-Za-z])/" $ca "${1}:/" -}}
+{{-     if regexMatch "^[a-z]:/" $ca -}}
+{{-       $ca = printf "%s%s" (substr 0 1 $ca | upper) (substr 1 (len $ca) $ca) -}}
+{{-     end -}}
+{{-   end -}}
+{{-   $ca = regexReplaceAll "(.)/{2,}" $ca "${1}/" -}}
+{{- /* 無効な文字が残っていると stat が「ファイルなし」ではなくエラーで落ちるので先に検査する */ -}}
+{{-   if or (regexMatch "[<>\"|?*\\x00-\\x1f]" $ca) (and $is_windows (regexMatch "^..+:" $ca)) -}}
+{{-     fail (printf "proxy_ca_bundle: invalid characters in path: %q (input: %q)" $ca $ca_input) -}}
+{{-   end -}}
+{{-   if not (stat $ca) -}}
+{{-     fail (printf "proxy_ca_bundle: file not found: %q (input: %q)" $ca $ca_input) -}}
 {{-   end -}}
 {{- end -}}
+{{- $proxy_ca_bundle = $ca -}}
 
 {{- if eq .chezmoi.os "android" }}
 # Android/Termux specific configuration
