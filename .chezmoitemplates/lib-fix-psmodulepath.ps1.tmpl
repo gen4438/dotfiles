@@ -1,10 +1,11 @@
 # When Windows PowerShell 5.1 (which chezmoi uses for .ps1 scripts) is started from
 # PowerShell 7, it inherits PowerShell 7 module paths in PSModulePath and loads
 # incompatible modules: e.g. Get-FileHash disappears and Scoop installs fail.
-# Drop the PowerShell 7 paths (...\PowerShell\..., not ...\WindowsPowerShell\...).
+# Drop the PowerShell 7 paths (...\PowerShell\..., not ...\WindowsPowerShell\...),
+# including the Microsoft Store (MSIX) install: ...\WindowsApps\Microsoft.PowerShell_7.x...\Modules
 if ($PSVersionTable.PSEdition -eq 'Desktop') {
     $env:PSModulePath = (($env:PSModulePath -split ';') |
-        Where-Object { $_ -and $_ -notmatch '\\PowerShell\\' }) -join ';'
+        Where-Object { $_ -and $_ -notmatch '\\PowerShell\\|\\Microsoft\.PowerShell_' }) -join ';'
     if (-not (Get-Command Get-FileHash -ErrorAction SilentlyContinue)) {
         try {
             Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1') -Force -ErrorAction Stop

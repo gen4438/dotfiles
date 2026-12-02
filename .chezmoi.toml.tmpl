@@ -109,3 +109,12 @@ encryption = "age"
     NODE_EXTRA_CA_CERTS = {{ $proxy_ca_bundle | quote }}
     CARGO_HTTP_CAINFO = {{ $proxy_ca_bundle | quote }}
 {{- end }}
+{{- if eq .chezmoi.os "windows" }}
+
+# .ps1 スクリプトはプロファイルを読まずに実行する。
+# chezmoi の既定値 (-NoLogo -File) ではプロファイルが lib-fix-psmodulepath より先に走り、
+# PowerShell 7 のモジュール (Utility 7.0.0.0 など) を Windows PowerShell 5.1 に読み込んでしまう
+[interpreters.ps1]
+    command = "powershell"
+    args = ["-NoLogo", "-NoProfile", "-File"]
+{{- end }}
