@@ -2,11 +2,9 @@ local coc_setup = function()
   -- https://raw.githubusercontent.com/neoclide/coc.nvim/master/doc/coc-example-config.lua
 
   vim.g.coc_global_extensions = {
-    'coc-marketplace',
     'coc-ultisnips',
     'coc-clangd',
     'coc-css',
-    'coc-emmet',
     'coc-html',
     'coc-json',
     'coc-lists',
@@ -16,24 +14,26 @@ local coc_setup = function()
     'coc-pydocstring',
     'coc-sh',
     'coc-snippets',
-    'coc-todolist',
     'coc-tsserver',
     'coc-vimlsp',
     'coc-yaml',
     'coc-toml',
-    'coc-react-refactor',
     '@yaegassy/coc-volar',
-    'coc-styled-components',
     'coc-eslint',
     'coc-go',
     'coc-pairs',
-    'coc-powershell',
     'coc-webview',
     'coc-markdown-preview-enhanced',
     'coc-lua',
-    'coc-db',
     'coc-rust-analyzer',
   }
+
+  -- tombi (TOML LSP) は mason で入れたものを使う。未インストールなら coc-toml の既定動作に任せる
+  local mason_tombi = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin",
+    vim.fn.has("win32") == 1 and "tombi.cmd" or "tombi")
+  if vim.fn.executable(mason_tombi) == 1 then
+    vim.fn["coc#config"]("tombi.path", mason_tombi)
+  end
 
   -- Some servers have issues with backup files, see #649
   vim.opt.backup = false
@@ -253,8 +253,6 @@ local coc_setup = function()
   keyset("n", "<localleader>j", ":<C-u>CocNext<cr>", vim.tbl_extend("force", list_opts, { desc = "Next item" }))
   keyset("n", "<localleader>k", ":<C-u>CocPrev<cr>", vim.tbl_extend("force", list_opts, { desc = "Previous item" }))
   keyset("n", "<localleader>p", ":<C-u>CocListResume<cr>", vim.tbl_extend("force", list_opts, { desc = "Resume list" }))
-  keyset("n", "<localleader>m", ":<C-u>CocList marketplace<cr>",
-    vim.tbl_extend("force", list_opts, { desc = "Marketplace" }))
 
 
   -- " Use <C-j> for jump to next placeholder, it's default of coc.nvim
