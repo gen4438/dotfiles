@@ -235,6 +235,8 @@ return {
             -- or set bind to 'false' to disable a default action
             -- action to toggle `--no-ignore`, requires fd or rg installed
             ["ctrl-g"] = { actions.toggle_ignore },
+            -- 絞り込まれたファイルの中を live grep する
+            ["ctrl-p"] = require("config.fzf_path_grep").files_action,
             -- uncomment to override `actions.file_edit_or_qf`
             ["enter"]  = actions.file_edit,
 
@@ -256,11 +258,15 @@ return {
           }
         },
         grep     = {
-          rg_glob   = false,     -- default to glob parsing?
+          -- "pattern -- *.lua !test/*" のように ` -- ` の後ろに glob を書いてパスを絞り込む
+          rg_glob   = true,
           glob_flag = "--iglob", -- for case sensitive globs use '--glob'
           actions   = {
             ["ctrl-g"] = { actions.toggle_ignore },
-            ["ctrl-p"] = { actions.grep_lgrep },
+            -- ファイル検索 (ヒットしたファイルをパスで絞り込む) に切り替え
+            ["ctrl-p"] = require("config.fzf_path_grep").grep_action,
+            -- grep 結果のあいまい検索に切り替え
+            ["alt-g"]  = { actions.grep_lgrep },
           },
         },
       }
