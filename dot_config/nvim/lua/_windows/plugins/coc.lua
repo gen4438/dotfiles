@@ -2,10 +2,8 @@ local coc_setup = function()
   -- https://raw.githubusercontent.com/neoclide/coc.nvim/master/doc/coc-example-config.lua
 
   vim.g.coc_global_extensions = {
-    'coc-marketplace',
     'coc-ultisnips',
     'coc-css',
-    'coc-emmet',
     'coc-html',
     'coc-json',
     'coc-lists',
@@ -14,11 +12,39 @@ local coc_setup = function()
     'coc-snippets',
     'coc-yaml',
     'coc-toml',
-    'coc-powershell',
     'coc-webview',
     'coc-markdown-preview-enhanced',
     'coc-lua',
   }
+
+  -- PowerShell: PowerShellEditorServices (coc-powershell の代替)
+  -- 本体は mason でインストールする (non-neovim-packages.lua)
+  local pses_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", "powershell-editor-services")
+  local pses_start = vim.fs.joinpath(pses_dir, "PowerShellEditorServices", "Start-EditorServices.ps1")
+  if vim.fn.filereadable(pses_start) == 1 and vim.fn.executable("pwsh") == 1 then
+    local log_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "pses")
+    vim.fn.mkdir(log_dir, "p")
+    local pses_command = string.format(
+      "& '%s' -BundledModulesPath '%s' -LogPath '%s' -SessionDetailsPath '%s'"
+      .. " -FeatureFlags @() -AdditionalModules @() -HostName coc.nvim -HostProfileId coc.nvim"
+      .. " -HostVersion 1.0.0 -Stdio -LogLevel Normal",
+      pses_start, pses_dir, vim.fs.joinpath(log_dir, "pses.log"), vim.fs.joinpath(log_dir, "session.json"))
+    vim.fn["coc#config"]("languageserver.powershell", {
+      command = "pwsh",
+      -- coc は Windows で shell 経由 (cmd.exe) で起動し、引数をクォートしない。
+      -- `&` などを cmd.exe に解釈させないよう -Command の引数全体を二重引用符で囲む
+      args = { "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", '"' .. pses_command .. '"' },
+      filetypes = { "ps1" },
+      rootPatterns = { ".git" },
+    })
+  end
+
+  -- tombi (TOML LSP) は mason で入れたものを使う。未インストールなら coc-toml の既定動作に任せる
+  local mason_tombi = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin",
+    vim.fn.has("win32") == 1 and "tombi.cmd" or "tombi")
+  if vim.fn.executable(mason_tombi) == 1 then
+    vim.fn["coc#config"]("tombi.path", mason_tombi)
+  end
 
   -- Some servers have issues with backup files, see #649
   vim.opt.backup = false
@@ -230,8 +256,6 @@ local coc_setup = function()
   keyset("n", "<localleader>j", ":<C-u>CocNext<cr>", vim.tbl_extend("force", list_opts, { desc = "Next item" }))
   keyset("n", "<localleader>k", ":<C-u>CocPrev<cr>", vim.tbl_extend("force", list_opts, { desc = "Previous item" }))
   keyset("n", "<localleader>p", ":<C-u>CocListResume<cr>", vim.tbl_extend("force", list_opts, { desc = "Resume list" }))
-  keyset("n", "<localleader>m", ":<C-u>CocList marketplace<cr>",
-    vim.tbl_extend("force", list_opts, { desc = "Marketplace" }))
 
 
   -- " Use <C-j> for jump to next placeholder, it's default of coc.nvim

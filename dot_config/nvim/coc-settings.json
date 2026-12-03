@@ -18,17 +18,13 @@
   "coc.preferences.useQuickfixForLocations": true,
   "suggest.noselect": true,
 
-  // Document highlight settings - カーソル位置のシンボルハイライト
-  "coc.preferences.currentFunctionSymbol": "",
-  "documentHighlight.enable": true,
+  // カーソル位置のシンボルハイライトは coc.lua の CursorHold autocmd で行う
   // "suggest.autoTrigger": "trigger"
   // "suggest.preferCompleteThanJumpPlaceholder": true,
   "inlayHint.enable": false,
 
   "codeLens.enable": false,
   "codeLens.position": "eol",
-
-  "powershell.integratedConsole.showOnStartup": false,
 
   // ale との連携
   // "diagnostic.displayByAle": true,
@@ -56,10 +52,6 @@
   "rust-analyzer.check.command": "clippy",
 
   // javascript, typescript
-  "emmet.includeLanguages": {
-    "javascript": "javascriptreact",
-    "typescript": "typescriptreact"
-  },
   "typescript.format.enable": false,
 
   // "prettier.formatterPriority": -1,

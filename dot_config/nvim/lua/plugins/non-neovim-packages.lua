@@ -7,6 +7,9 @@ return {
     opts = {
       ensure_installed = {
         -- "copilot-language-server",
+        -- coc-toml が使う TOML LSP。coc-toml 自身のダウンローダーはプロキシ非対応なので mason で入れる
+        -- (パスは coc.lua で tombi.path に設定)
+        "tombi",
       },
     },
     config = function(_, opts)
