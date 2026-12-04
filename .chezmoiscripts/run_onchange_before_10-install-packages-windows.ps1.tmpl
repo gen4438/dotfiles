@@ -136,6 +136,7 @@ if ($appsFailed -gt 0) {
 # Install winget packages
 # Apps that need a real installer (services, shell extensions, auto-start) come from winget.
 # Entries with "install": false are only upgraded (run_after_30) when already present.
+# Entries with "upgrade": false are installed here but never upgraded by run_after_30.
 Log-Step "Installing packages with winget..."
 $wingetFile = "{{ .chezmoi.sourceDir }}\scripts\packages\winget.json"
 
