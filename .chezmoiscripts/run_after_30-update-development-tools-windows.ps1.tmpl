@@ -69,7 +69,10 @@ if (Test-Command winget) {
     $wingetFile = "{{ .chezmoi.sourceDir }}\scripts\packages\winget.json"
     if (Test-Path $wingetFile) {
         $wingetConfig = Get-Content $wingetFile | ConvertFrom-Json
-        $managedPackages = $wingetConfig.packages | ForEach-Object { $_.id }
+        # Entries with "upgrade": false update themselves and are skipped here.
+        $managedPackages = $wingetConfig.packages |
+            Where-Object { $_.upgrade -ne $false } |
+            ForEach-Object { $_.id }
 
         # Get list of available upgrades
         $upgradeOutput = winget upgrade --accept-source-agreements 2>&1 | Out-String

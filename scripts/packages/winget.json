@@ -1,12 +1,11 @@
 {
   "packages": [
     { "id": "Microsoft.PowerShell" },
-    { "id": "Microsoft.VisualStudioCode", "scope": "user" },
+    { "id": "Microsoft.VisualStudioCode", "scope": "user", "upgrade": false },
     { "id": "Microsoft.PowerToys", "scope": "user" },
     { "id": "7zip.7zip" },
     { "id": "voidtools.Everything" },
     { "id": "voidtools.Everything.Cli" },
-    { "id": "Google.Chrome", "install": false },
     { "id": "Google.JapaneseIME", "install": false }
   ]
 }
