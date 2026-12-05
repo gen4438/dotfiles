@@ -225,8 +225,8 @@ return {
   {
     'junegunn/vim-easy-align',
     keys = {
-      { "ea", "<Plug>(EasyAlign)", mode = "x", desc = "Align text (visual)" },
-      { "ea", "<Plug>(EasyAlign)", mode = "n", desc = "Align text (normal)" },
+      { "<C-e><C-a>", "<Plug>(EasyAlign)", mode = "x", desc = "Align text (visual)" },
+      { "<C-e><C-a>", "<Plug>(EasyAlign)", mode = "n", desc = "Align text (normal)" },
     }
   },
 }
