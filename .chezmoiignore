@@ -115,6 +115,7 @@ Documents/WindowsPowerShell/
 
 # Exclude Unix-specific tools
 .config/byobu/
+.local/bin/byobu_rename_sessions
 .env.example
 
 # Exclude fugitive (empty on Windows)

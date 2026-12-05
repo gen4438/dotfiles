@@ -1,0 +1,222 @@
+{{ template "shebang-bash.tmpl" . }}
+# Rename byobu (tmux) sessions in bulk with an editor (Oil.nvim-like).
+#
+#   byobu_rename_sessions          # edit names in $VISUAL / $EDITOR
+#   byobu_rename_sessions -l       # just list session names
+#   printf 'a\nb\n' | byobu_rename_sessions -y   # read new names from stdin
+#
+# Each line is written as "/<session id> <name>". In Neovim the "/<id> "
+# marker is concealed and the cursor is kept to the right of it, so lines
+# can be freely edited and reordered; sessions are matched by id, not by line
+# position. Deleted lines leave the session unchanged. Lines starting with
+# '#' are ignored.
+# From stdin, lines without markers are also accepted and matched by order.
+
+set -euo pipefail
+
+prog=${0##*/}
+assume_yes=false
+
+usage() {
+    cat <<EOF
+Usage: $prog [-l] [-y] [-h]
+  -l  list session names and exit
+  -y  apply without confirmation
+  -h  show this help
+If stdin is not a terminal, new names are read from stdin instead of an editor.
+EOF
+}
+
+die() { echo "$prog: $*; nothing changed" >&2; exit 1; }
+
+while getopts ":lyh" opt; do
+    case $opt in
+        l) tmux list-sessions -F '#{session_name}'; exit 0 ;;
+        y) assume_yes=true ;;
+        h) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+
+if ! tmux list-sessions >/dev/null 2>&1; then
+    echo "$prog: no byobu/tmux sessions found" >&2
+    exit 1
+fi
+
+# ids: numeric part of session_id ($3 -> 3), in list order
+ids=()
+declare -A old_of=()
+while IFS=$'\t' read -r id name; do
+    id=${id#\$}
+    ids+=("$id")
+    old_of[$id]=$name
+done < <(tmux list-sessions -F $'#{session_id}\t#{session_name}')
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/byobu-sessions.XXXXXX")
+trap 'rm -rf "$tmpdir"' EXIT
+tmp=$tmpdir/sessions
+marker_re='^/([0-9]+) (.*)$'
+
+if [[ -t 0 ]]; then
+    for id in "${ids[@]}"; do
+        printf '/%03d %s\n' "$id" "${old_of[$id]}"
+    done >"$tmp"
+    cat >>"$tmp" <<'EOF'
+# Rename sessions by editing the lines above, then save and quit.
+# Lines may be reordered; a deleted line leaves that session unchanged.
+EOF
+    editor=${VISUAL:-${EDITOR:-}}
+    if [[ -z $editor ]]; then
+        if command -v nvim >/dev/null; then editor=nvim; else editor=vi; fi
+    fi
+    editor_args=()
+    if [[ ${editor%% *} == *nvim ]]; then
+        cat >"$tmpdir/conceal.lua" <<'EOF'
+-- Hide the "/<id> " marker and keep it out of reach, like oil.nvim.
+local buf = vim.api.nvim_get_current_buf()
+vim.bo[buf].filetype = 'byobusessions'
+vim.cmd([[
+  syntax clear
+  syntax match ByobuSessionMarker /^\/\d\+ / conceal
+  syntax match ByobuSessionComment /^#.*/
+  highlight default link ByobuSessionComment Comment
+]])
+vim.wo.conceallevel = 3
+vim.wo.concealcursor = 'nvic'
+
+local function marker_len()
+  local m = vim.api.nvim_get_current_line():match('^/%d+ ')
+  return m and #m or 0
+end
+
+local function clamp()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local n = marker_len()
+  if col < n then vim.api.nvim_win_set_cursor(0, { row, n }) end
+end
+vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, { buffer = buf, callback = clamp })
+
+local function to_name_start()
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  vim.api.nvim_win_set_cursor(0, { row, marker_len() })
+end
+-- Jump to the start of the name ("N|" = column N) before running `keys`.
+local function guarded(lhs, keys)
+  return function()
+    local n = marker_len()
+    if n == 0 then return lhs end
+    return (n + 1) .. '|' .. keys
+  end
+end
+local opts = { buffer = buf, nowait = true, expr = true }
+vim.keymap.set('n', 'cc', guarded('cc', 'C'), opts)
+vim.keymap.set('n', 'S', guarded('S', 'C'), opts)
+vim.keymap.set('n', 'I', guarded('I', 'i'), opts)
+for _, lhs in ipairs({ '0', '^', '_' }) do
+  vim.keymap.set({ 'n', 'x', 'o' }, lhs, guarded(lhs, ''), opts)
+end
+-- Do not delete back into the marker in insert mode.
+for _, lhs in ipairs({ '<BS>', '<C-h>', '<C-w>', '<C-u>' }) do
+  vim.keymap.set('i', lhs, function()
+    local col = vim.api.nvim_win_get_cursor(0)[2]
+    local n = marker_len()
+    if n > 0 and col <= n then return '' end
+    if lhs == '<C-w>' or lhs == '<C-u>' then
+      -- delete only within the name part
+      local line = vim.api.nvim_get_current_line()
+      local before = line:sub(n + 1, col)
+      local keep = lhs == '<C-u>' and '' or before:gsub('%s*[^%s]*%s*$', '', 1)
+      return string.rep('<BS>', #before - #keep)
+    end
+    return lhs
+  end, { buffer = buf, expr = true, replace_keycodes = true })
+end
+to_name_start()
+EOF
+        editor_args=(-S "$tmpdir/conceal.lua")
+    fi
+    # shellcheck disable=SC2086  # allow EDITOR with arguments
+    $editor "${editor_args[@]}" "$tmp" </dev/tty >/dev/tty
+else
+    cat >"$tmp"
+fi
+
+# Parse the edited text into new_of[id]=name.
+declare -A new_of=() seen_name=()
+plain=()
+marked=0
+while IFS= read -r line || [[ -n $line ]]; do
+    [[ $line == \#* ]] && continue
+    if [[ $line =~ $marker_re ]]; then
+        id=$((10#${BASH_REMATCH[1]}))
+        name=${BASH_REMATCH[2]}
+        [[ -n ${old_of[$id]+x} ]] || die "unknown session marker '/${BASH_REMATCH[1]}'"
+        [[ -z ${new_of[$id]+x} ]] || die "session '${old_of[$id]}' appears more than once"
+        marked=1
+    else
+        name=$line
+    fi
+    # trim surrounding whitespace
+    name="${name#"${name%%[![:space:]]*}"}"
+    name="${name%"${name##*[![:space:]]}"}"
+    if [[ $line =~ $marker_re ]]; then
+        [[ -n $name ]] || die "empty name for session '${old_of[$id]}'"
+        new_of[$id]=$name
+    elif [[ -n $name ]]; then
+        plain+=("$name")
+    fi
+done <"$tmp"
+
+if (( marked )); then
+    (( ${#plain[@]} == 0 )) || die "line without session marker: '${plain[0]}'"
+else
+    (( ${#plain[@]} == ${#ids[@]} )) \
+        || die "line count mismatch (sessions: ${#ids[@]}, names: ${#plain[@]})"
+    for i in "${!ids[@]}"; do new_of[${ids[$i]}]=${plain[$i]}; done
+fi
+
+# Final names (unchanged for sessions whose line was removed).
+for id in "${ids[@]}"; do
+    n=${new_of[$id]:-${old_of[$id]}}
+    [[ $n != *[.:]* ]] || die "invalid name '$n' (tmux does not allow '.' or ':')"
+    [[ -z ${seen_name[$n]:-} ]] || die "duplicate name '$n'"
+    seen_name[$n]=1
+done
+
+changed=()
+for id in "${ids[@]}"; do
+    [[ -n ${new_of[$id]:-} && ${new_of[$id]} != "${old_of[$id]}" ]] && changed+=("$id")
+done
+
+if (( ${#changed[@]} == 0 )); then
+    echo "No changes."
+    exit 0
+fi
+
+w=0
+for id in "${changed[@]}"; do (( ${#old_of[$id]} > w )) && w=${#old_of[$id]}; done
+for id in "${changed[@]}"; do
+    printf '%-*s -> %s\n' "$w" "${old_of[$id]}" "${new_of[$id]}"
+done
+
+if ! $assume_yes; then
+    ans=n
+    if { exec 3<>/dev/tty; } 2>/dev/null; then
+        printf 'Apply? [y/N] ' >&3
+        read -r ans <&3 || ans=n
+        exec 3>&-
+    else
+        echo "$prog: no terminal for confirmation (use -y)" >&2
+    fi
+    [[ $ans == [yY]* ]] || { echo "Aborted."; exit 1; }
+fi
+
+# Two-phase rename so that swaps and chains (a->b, b->c) never collide.
+for id in "${changed[@]}"; do
+    tmux rename-session -t "\$$id" "__rename_tmp_${id}_$$"
+done
+for id in "${changed[@]}"; do
+    tmux rename-session -t "\$$id" "${new_of[$id]}"
+done
+
+echo "Renamed ${#changed[@]} session(s)."
