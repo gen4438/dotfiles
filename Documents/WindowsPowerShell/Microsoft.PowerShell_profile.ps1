@@ -211,7 +211,17 @@ if ((Find-Exe es) -and (Find-Exe fzf)) {
         $cursor = $null
         [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
 
-        $selected = fzf --bind "change:reload:es -regex {q}" --phony --preview "type {}"
+        # カレントディレクトリ以下のファイル・ディレクトリを es で列挙し、
+        # fzf でカレントディレクトリからの相対パスに対してあいまい検索する
+        $cwd = (Get-Location -PSProvider FileSystem).ProviderPath
+        # "C:\" のように末尾が \ だと閉じクォートがエスケープされるため \ を重ねる
+        $esPath = if ($cwd.EndsWith('\')) { "$cwd\" } else { $cwd }
+        # cwd 部分を区切り文字にして、2 番目以降のフィールド (相対パス) だけを表示・検索対象にする
+        # (--nth は --with-nth 適用後の行に効くので併用しない。出力は元のフルパスのまま)
+        $delimiter = '(?i)^' + ($cwd.TrimEnd('\') -replace '([\\.+*?()|\[\]{}^$])', '\$1') + '\\'
+        $selected = fzf --bind "start:reload:es -path `"$esPath`"" `
+            --delimiter $delimiter --with-nth '2..' --scheme=path `
+            --preview "type {} 2>nul || dir /b {}"
         if ($selected) {
             # スペースを含むパスはクォート
             if ($selected -match '\s') { $selected = "`"$selected`"" }
