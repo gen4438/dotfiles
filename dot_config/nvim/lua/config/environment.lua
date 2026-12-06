@@ -260,12 +260,15 @@ M.setup_windows_shell = function()
     -- Set SHELL environment variable for :terminal
     vim.env.SHELL = system_msys_bash
   -- Fallback to PowerShell
-  elseif vim.fn.executable('pwsh') == 1 then
-    vim.opt.shell = 'pwsh'
+  elseif require('config.pwsh').path() then
+    -- MSIX 版 pwsh (アプリ実行エイリアス) にも対応したパス解決 (lua/config/pwsh.lua)
+    local pwsh = require('config.pwsh').path()
+    -- 実体のパスは "C:\Program Files\..." と空白を含むので 'shell' ではクォートする
+    vim.opt.shell = pwsh:find(' ') and ('"' .. pwsh .. '"') or pwsh
     vim.opt.shellcmdflag = '-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command'
     vim.opt.shellquote = ''
     vim.opt.shellxquote = ''
-    vim.env.SHELL = 'pwsh'
+    vim.env.SHELL = pwsh
   elseif vim.fn.executable('powershell') == 1 then
     vim.opt.shell = 'powershell'
     vim.opt.shellcmdflag = '-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command'

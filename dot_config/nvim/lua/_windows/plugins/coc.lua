@@ -21,7 +21,9 @@ local coc_setup = function()
   -- 本体は mason でインストールする (non-neovim-packages.lua)
   local pses_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages", "powershell-editor-services")
   local pses_start = vim.fs.joinpath(pses_dir, "PowerShellEditorServices", "Start-EditorServices.ps1")
-  if vim.fn.filereadable(pses_start) == 1 and vim.fn.executable("pwsh") == 1 then
+  -- MSIX 版 pwsh (アプリ実行エイリアス) にも対応したパス解決 (lua/config/pwsh.lua)
+  local pwsh = require("config.pwsh").path()
+  if vim.fn.filereadable(pses_start) == 1 and pwsh then
     local log_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "pses")
     vim.fn.mkdir(log_dir, "p")
     local pses_command = string.format(
@@ -30,7 +32,8 @@ local coc_setup = function()
       .. " -HostVersion 1.0.0 -Stdio -LogLevel Normal",
       pses_start, pses_dir, vim.fs.joinpath(log_dir, "pses.log"), vim.fs.joinpath(log_dir, "session.json"))
     vim.fn["coc#config"]("languageserver.powershell", {
-      command = "pwsh",
+      -- 実体のパスは "C:\Program Files\..." と空白を含むため、cmd.exe 経由の起動に備えてクォートする
+      command = '"' .. pwsh .. '"',
       -- coc は Windows で shell 経由 (cmd.exe) で起動し、引数をクォートしない。
       -- `&` などを cmd.exe に解釈させないよう -Command の引数全体を二重引用符で囲む
       args = { "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", '"' .. pses_command .. '"' },

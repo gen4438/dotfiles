@@ -64,7 +64,11 @@ return {
       vim.g.slime_paste_file = vim.fn.tempname()
       vim.g.slime_dont_ask_default = true
 
-      local has_pwsh = vim.fn.executable("pwsh.exe") == 1
+      -- MSIX 版 pwsh (アプリ実行エイリアス) にも対応したパス解決 (lua/config/pwsh.lua)
+      local pwsh = require("config.pwsh").path()
+      local has_pwsh = pwsh ~= nil
+      -- 下の Vim script (slime#common#system の上書き) からも参照する
+      vim.g.slime_psmux_pwsh = pwsh
 
       --------------------------------------------------------------------------
       -- psmux 対応: slime#common#system の上書き
@@ -139,7 +143,7 @@ function! slime#common#system(cmd_template, args, ...) abort
         echom "slime system (psmux send-keys): " . send_cmd
       endif
 
-      let result = system(["pwsh.exe", "-NoProfile", "-Command", send_cmd])
+      let result = system([g:slime_psmux_pwsh, "-NoProfile", "-Command", send_cmd])
       call delete(tmpfile)
       if v:shell_error != 0
         echohl WarningMsg
@@ -149,7 +153,7 @@ function! slime#common#system(cmd_template, args, ...) abort
     endif
 
     if has_newline
-      call system(["pwsh.exe", "-NoProfile", "-Command",
+      call system([g:slime_psmux_pwsh, "-NoProfile", "-Command",
             \ base_cmd . ' send-keys -t ' . target . ' Enter'])
     endif
 
@@ -157,7 +161,7 @@ function! slime#common#system(cmd_template, args, ...) abort
   endif
 
   " その他のコマンド (send-keys cancel, send-keys Enter 等)
-  return system(["pwsh.exe", "-NoProfile", "-Command", cmd])
+  return system([g:slime_psmux_pwsh, "-NoProfile", "-Command", cmd])
 endfunction
 ]])
             f:close()
@@ -184,7 +188,7 @@ endfunction
           return fallback
         end
         local ok, result = pcall(vim.fn.system, {
-          "pwsh.exe", "-NoProfile", "-Command",
+          pwsh, "-NoProfile", "-Command",
           string.format([[
 $myPane = "%s"
 $offset = %d
@@ -476,7 +480,7 @@ if ($myWin) {
             return
           end
           local panes = vim.fn.systemlist({
-            "pwsh.exe", "-NoProfile", "-Command",
+            pwsh, "-NoProfile", "-Command",
             'tmux list-panes -a -F "#{pane_id}`t#{session_name}:#{window_index}.#{pane_index}`t#{pane_current_command}"',
           })
           if vim.v.shell_error ~= 0 or #panes == 0 then
