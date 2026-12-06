@@ -11,6 +11,27 @@ return {
       { ';f.',  function() require('fzf-lua').files({ cwd = ".", fd_opts = "--max-depth=1" }) end, mode = "n", desc = "Find files (shallow)" },
       { ';fh',  function() require('fzf-lua').oldfiles() end,                                      mode = "n", desc = "Find recent files" },
       { ';fa',  function() require('fzf-lua').args() end,                                          mode = "n", desc = "Find arguments" },
+      -- Everything (es) でカレントディレクトリ以下のファイル・ディレクトリを列挙して検索
+      -- files ピッカーが cwd からの相対パスに変換するので、ディレクトリを含むパスに対してあいまい検索できる
+      {
+        ';fF',
+        function()
+          local cwd = vim.fn.getcwd()
+          -- "C:\" のように末尾が \ だと閉じクォートがエスケープされるため \ を重ねる
+          local es_path = cwd:sub(-1) == '\\' and cwd .. '\\' or cwd
+          require('fzf-lua').files({
+            prompt  = 'Everything> ',
+            cwd     = cwd,
+            cmd     = 'es -path "' .. es_path .. '"',
+            -- files ピッカーは既定で cmd に fd 用の --hidden を付け足し、es が 0 件になるので無効にする
+            hidden  = false,
+            -- toggle_ignore は fd/rg 用のフラグを付け外しするので es では無効にする
+            actions = { ["ctrl-g"] = false },
+          })
+        end,
+        mode = "n",
+        desc = "Find files (Everything, cwd)"
+      },
 
       -- Quickfix and lists
       { ';fqq', function() require('fzf-lua').quickfix() end,                                      mode = "n", desc = "Quickfix list" },
