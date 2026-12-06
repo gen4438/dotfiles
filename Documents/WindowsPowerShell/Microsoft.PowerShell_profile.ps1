@@ -327,6 +327,18 @@ function ll { Get-ChildItem -Force @args }
 function la { Get-ChildItem -Force -Name @args }
 
 # Claude / Copilot
+# psmux 内の Claude Code で Ctrl+G から nvim を起動すると conhost ごと落ちる
+# (anthropics/claude-code#84264, microsoft/terminal#21029)。psmux 内で claude を
+# 実行している間だけ、GUI の Neovide を開くラッパーを VISUAL/EDITOR に設定する。
+function claude {
+    $exe = Get-Command claude -CommandType Application -ErrorAction Stop | Select-Object -First 1
+    $wrapper = Join-Path $HOME '.local\bin\claude-editor.cmd'
+    if (-not $env:PSMUX_SESSION -or -not (Test-Path $wrapper)) { & $exe @args; return }
+    $saved = $env:VISUAL, $env:EDITOR
+    $env:VISUAL = $wrapper
+    $env:EDITOR = $wrapper
+    try { & $exe @args } finally { $env:VISUAL, $env:EDITOR = $saved }
+}
 function claude-yolo { claude --allow-dangerously-skip-permissions @args }
 function copilot-yolo { copilot --yolo @args }
 

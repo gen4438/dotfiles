@@ -133,6 +133,8 @@ packages/termux.txt
 .psmux.conf
 # AutoHotkey scripts (Windows-only)
 .config/autohotkey/
+# Claude Code Ctrl+G editor wrapper (Windows-only)
+.local/bin/claude-editor.cmd
 {{- end }}
 
 
