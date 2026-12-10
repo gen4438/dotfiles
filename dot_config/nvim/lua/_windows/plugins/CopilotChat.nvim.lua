@@ -9,7 +9,6 @@ return {
     -- build = "make tiktoken",      -- Disabled on Windows (make command not available)
 
     config = function()
-      local select = require('CopilotChat.select')
       require('CopilotChat').setup({
         -- Shared config (can be passed to functions at runtime)
         model = "oswe-vscode-prime", -- AI model: 'gpt-4.1', 'gpt-4o', 'claude-3.5-sonnet', 'o3-mini', etc.
@@ -153,7 +152,7 @@ return {
       {
         ";ca",
         function()
-          require("CopilotChat").open({ selection = require("CopilotChat.select").buffer })
+          require("CopilotChat").open({ resources = { "buffer" } })
         end,
         mode = { "n" },
         desc = "CopilotChat",
@@ -162,7 +161,7 @@ return {
       {
         ";cc",
         function()
-          require("CopilotChat").open({ selection = require("CopilotChat.select").visual })
+          require("CopilotChat").open({ resources = { "selection" } })
         end,
         mode = { "v" },
         desc = "CopilotChat for the selection",
@@ -174,7 +173,7 @@ return {
         function()
           local input = vim.fn.input("Quick Chat: ")
           if input ~= "" then
-            require("CopilotChat").ask(input, { selection = require("CopilotChat.select").buffer })
+            require("CopilotChat").ask(input, { resources = { "buffer" } })
           end
         end,
         mode = { "n" },
@@ -188,7 +187,7 @@ return {
         function()
           local input = vim.fn.input("Quick Chat: ")
           if input ~= "" then
-            require("CopilotChat").ask(input, { selection = require("CopilotChat.select").visual })
+            require("CopilotChat").ask(input, { resources = { "selection" } })
           end
         end,
         mode = { "v" },
@@ -216,31 +215,25 @@ return {
       -- },
       --
 
-      -- Show help actions with telescope/fzf
+      -- Show help (v4 では integrations.fzflua / actions.help_actions が廃止)
       {
         ";ch",
-        function()
-          local actions = require("CopilotChat.actions")
-          -- require("CopilotChat.integrations.telescope").pick(actions.help_actions())
-          require("CopilotChat.integrations.fzflua").pick(actions.help_actions())
-        end,
+        "<cmd>help CopilotChat<CR>",
         mode = { "n" },
         remap = false,
-        silent = false,
-        desc = "CopilotChat - Help actions",
+        silent = true,
+        desc = "CopilotChat - Help",
       },
 
-      -- Show prompts actions with telescope/fzf
+      -- Show prompts actions via vim.ui.select (fzf-lua が register_ui_select 済み)
       {
         ";cp",
         function()
-          local actions = require("CopilotChat.actions")
-          -- require("CopilotChat.integrations.telescope").pick(actions.prompt_actions())
-          require("CopilotChat.integrations.fzflua").pick(actions.prompt_actions())
+          require("CopilotChat").select_prompt()
         end,
-        mode = { "n" },
+        mode = { "n", "v" },
         remap = false,
-        silent = false,
+        silent = true,
         desc = "CopilotChat - Prompt actions",
       },
 

@@ -1,8 +1,44 @@
+-- GitHub Copilot の認証情報（認証ファイルまたは環境変数）の有無を判定する。
+-- ライセンスのない環境で自動起動・ライセンス確認プロンプトが出るのを防ぐため、
+-- 認証がない場合は InsertEnter での自動起動と copilot_ls の有効化をスキップする。
+-- 初回に利用したい場合は `:Copilot auth` を実行すると手動ロード＆認証でき、次回から自動起動する。
+local function has_copilot_auth()
+  if (vim.env.GITHUB_COPILOT_TOKEN and vim.env.GITHUB_COPILOT_TOKEN ~= "")
+      or (vim.env.GH_COPILOT_TOKEN and vim.env.GH_COPILOT_TOKEN ~= "") then
+    return true
+  end
+
+  local paths = {}
+  if vim.fn.has("win32") == 1 then
+    local localappdata = vim.env.LOCALAPPDATA
+    if localappdata and localappdata ~= "" then
+      table.insert(paths, localappdata .. "\\github-copilot\\apps.json")
+      table.insert(paths, localappdata .. "\\github-copilot\\hosts.json")
+    end
+  end
+
+  local xdg_config = (vim.env.XDG_CONFIG_HOME and vim.env.XDG_CONFIG_HOME ~= "")
+      and vim.env.XDG_CONFIG_HOME
+      or vim.fn.expand("~/.config")
+  table.insert(paths, xdg_config .. "/github-copilot/apps.json")
+  table.insert(paths, xdg_config .. "/github-copilot/hosts.json")
+
+  for _, path in ipairs(paths) do
+    if vim.fn.filereadable(path) == 1 then
+      return true
+    end
+  end
+  return false
+end
+
+local copilot_authed = has_copilot_auth()
+
 return {
   -- Copilot LSP: NES (Next Edit Suggestion) 機能を提供
   {
     "copilotlsp-nvim/copilot-lsp",
     lazy = true,
+    enabled = copilot_authed,
     event = "InsertEnter",
     init = function()
       -- NES (Next Edit Suggestion) のデバウンス時間（ミリ秒）
@@ -65,10 +101,13 @@ return {
     'zbirenbaum/copilot.lua',
     lazy = true,
     enabled = true,
-    event = "InsertEnter",
-    dependencies = {
+    -- 未認証環境でも `:Copilot auth` で手動起動できるように cmd を常に登録し、
+    -- InsertEnter での自動起動は認証済み環境のみに限定する
+    cmd = "Copilot",
+    event = copilot_authed and "InsertEnter" or nil,
+    dependencies = copilot_authed and {
       "copilotlsp-nvim/copilot-lsp", -- NES 機能のために必要
-    },
+    } or nil,
     config = function()
       -- ハイライト設定（github/copilot.vim から移行）
       require("copilot").setup({
@@ -106,11 +145,13 @@ return {
           }
         },
         nes = {
-          enabled = false, -- requires copilot-lsp as a dependency
+          enabled = false, -- copilot-lsp 側で手動管理（有効にする場合は copilot-lsp が必要）
           auto_trigger = true,
-          accept_and_goto = false, -- Tab で手動処理（copilot-lsp.nes 経由）
-          accept = false,
-          dismiss = false, -- Esc で手動処理（copilot-lsp.nes.clear 経由）
+          keymap = {
+            accept_and_goto = false, -- Tab で手動処理（copilot-lsp.nes 経由）
+            accept = false,
+            dismiss = false, -- Esc で手動処理（copilot-lsp.nes.clear 経由）
+          },
         },
         filetypes = {
           -- github/copilot.vim の設定を移行
@@ -124,16 +165,21 @@ return {
           hgcommit = false,
           svn = false,
           cvs = false,
-          -- 大きいファイルでは無効化（パフォーマンス改善）
-          ["*"] = function()
-            local file_size = vim.fn.getfsize(vim.api.nvim_buf_get_name(0))
-            if file_size > 100000 or file_size == -2 then
-              return false
-            end
-            return true
-          end,
+          ["*"] = true,
         },
-        copilot_node_command = 'node',
+        -- バッファ単位のアタッチ制御（全 filetype に対して巨大ファイルを確実に除外）
+        should_attach = function(bufnr, bufname)
+          if not vim.bo[bufnr].buflisted or vim.bo[bufnr].buftype ~= "" then
+            return false
+          end
+          local file_size = vim.fn.getfsize(bufname)
+          if file_size > 100000 or file_size == -2 then
+            return false
+          end
+          return true
+        end,
+        -- v3 以降はネイティブバイナリ (server.type = "binary") がデフォルト。
+        -- musl Linux 等で Node.js モードを使う場合のみ server = { type = "nodejs" } を指定する。
         server_opts_overrides = {}
       })
 
