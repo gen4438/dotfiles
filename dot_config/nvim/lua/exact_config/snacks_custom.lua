@@ -27,89 +27,100 @@ function M.insert_file_paths()
   local line = vim.api.nvim_buf_get_lines(cur_buf, cursor[1] - 1, cursor[1], false)[1] or ""
   local cwd = vim.fn.getcwd()
 
-  local function return_to_insert()
+  local function return_to_insert(at_eol)
     if was_insert then
       vim.schedule(function()
-        vim.cmd("startinsert")
+        vim.cmd(at_eol and "startinsert!" or "startinsert")
       end)
     end
   end
 
-  Snacks.picker.files({
-    cwd = cwd,
-    title = "パス挿入 (TAB: 複数選択, Ctrl-G: gitignore切替)",
-    win = {
-      input = {
-        keys = {
-          ["<C-g>"] = { "toggle_ignored", mode = { "i", "n" } },
+  if was_insert then
+    vim.cmd("stopinsert")
+  end
+
+  vim.schedule(function()
+    Snacks.picker.files({
+      cwd = cwd,
+      title = "パス挿入 (TAB: 複数選択, Ctrl-G: gitignore切替)",
+      win = {
+        input = {
+          keys = {
+            ["<C-g>"] = { "toggle_ignored", mode = { "i", "n" } },
+          },
         },
       },
-    },
-    confirm = function(picker)
-      local selected = picker:selected({ fallback = true })
-      local picker_cwd = picker:cwd() or cwd
-      picker:close()
+      confirm = function(picker)
+        local selected = picker:selected({ fallback = true })
+        local picker_cwd = picker:cwd() or cwd
+        picker:close()
 
-      if not selected or #selected == 0 then
-        return_to_insert()
-        return
-      end
-
-      local paths = {}
-      for _, item in ipairs(selected) do
-        local rel = to_relative_path(item.file or item.text, picker_cwd)
-        if rel and rel ~= "" then
-          table.insert(paths, rel)
-        end
-      end
-
-      if #paths == 0 then
-        return_to_insert()
-        return
-      end
-
-      vim.schedule(function()
-        if not vim.api.nvim_win_is_valid(cur_win) or not vim.api.nvim_buf_is_valid(cur_buf) then
+        if not selected or #selected == 0 then
+          return_to_insert(false)
           return
         end
-        vim.api.nvim_set_current_win(cur_win)
 
-        -- カーソル位置の単語断片を置換して挿入
-        local col = cursor[2] + 1
-        local word_pattern = "[^%s\"']*"
-        local before = col > 1 and line:sub(1, col - 1):reverse():match(word_pattern):reverse() or ""
-        local after = line:sub(col):match(word_pattern) or ""
-        if #before == 0 and #after == 0 and #line > col then
-          col = col + 1
-          after = line:sub(col):match(word_pattern) or ""
-        end
-
-        local replace_at = col - #before
-        local before_path = replace_at > 1 and line:sub(1, replace_at - 1) or ""
-        local rest_of_line = #line >= (col + #after) and line:sub(col + #after) or ""
-
-        local new_line = before_path .. paths[1] .. rest_of_line
-        vim.api.nvim_buf_set_lines(cur_buf, cursor[1] - 1, cursor[1], false, { new_line })
-
-        if #paths > 1 then
-          local additional_lines = {}
-          for i = 2, #paths do
-            table.insert(additional_lines, paths[i])
+        local paths = {}
+        for _, item in ipairs(selected) do
+          local rel = to_relative_path(item.file or item.text, picker_cwd)
+          if rel and rel ~= "" then
+            table.insert(paths, rel)
           end
-          vim.api.nvim_buf_set_lines(cur_buf, cursor[1], cursor[1], false, additional_lines)
-          vim.api.nvim_win_set_cursor(cur_win, { cursor[1] + #additional_lines, #paths[#paths] })
-        else
-          local target_col = math.max(0, replace_at + #paths[1] - 1)
-          vim.api.nvim_win_set_cursor(cur_win, { cursor[1], target_col })
         end
 
-        return_to_insert()
-      end)
-    end,
-    on_close = function()
-      -- キャンセル時も何もせず終了
-    end,
-  })
+        if #paths == 0 then
+          return_to_insert(false)
+          return
+        end
+
+        vim.schedule(function()
+          if not vim.api.nvim_win_is_valid(cur_win) or not vim.api.nvim_buf_is_valid(cur_buf) then
+            return
+          end
+          vim.api.nvim_set_current_win(cur_win)
+
+          -- カーソル位置の単語断片を置換して挿入
+          local col = cursor[2] + 1
+          local word_pattern = "[^%s\"']*"
+          local before = col > 1 and line:sub(1, col - 1):reverse():match(word_pattern):reverse() or ""
+          local after = line:sub(col):match(word_pattern) or ""
+          if #before == 0 and #after == 0 and #line > col then
+            col = col + 1
+            after = line:sub(col):match(word_pattern) or ""
+          end
+
+          local replace_at = col - #before
+          local before_path = replace_at > 1 and line:sub(1, replace_at - 1) or ""
+          local rest_of_line = #line >= (col + #after) and line:sub(col + #after) or ""
+
+          local new_line = before_path .. paths[1] .. rest_of_line
+          vim.api.nvim_buf_set_lines(cur_buf, cursor[1] - 1, cursor[1], false, { new_line })
+
+          if #paths > 1 then
+            local additional_lines = {}
+            for i = 2, #paths do
+              table.insert(additional_lines, paths[i])
+            end
+            vim.api.nvim_buf_set_lines(cur_buf, cursor[1], cursor[1], false, additional_lines)
+            local last_line = paths[#paths]
+            local last_col = math.max(0, #last_line - 1)
+            vim.api.nvim_win_set_cursor(cur_win, { cursor[1] + #additional_lines, last_col })
+            return_to_insert(true)
+          else
+            local insert_end = #before_path + #paths[1]
+            local at_eol = rest_of_line == ""
+            local max_col = math.max(0, #new_line - 1)
+            local target_col = at_eol and max_col or math.max(0, math.min(insert_end, max_col))
+            vim.api.nvim_win_set_cursor(cur_win, { cursor[1], target_col })
+            return_to_insert(at_eol)
+          end
+        end)
+      end,
+      on_close = function()
+        -- キャンセル時も何もせず終了
+      end,
+    })
+  end)
 end
 
 -- CopilotChat の保存済み履歴を Snacks.picker で検索 (外部 jq 不要でクロスプラットフォーム対応)
