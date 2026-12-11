@@ -160,6 +160,31 @@
     refreshPeriod = "168h"
 {{- end }}
 
+# lazygit - Simple terminal UI for git commands (cross-platform)
+# Platform-specific release naming patterns:
+# Linux x86_64: lazygit_{version}_linux_x86_64.tar.gz
+# Linux arm64: lazygit_{version}_linux_arm64.tar.gz
+# macOS x86_64: lazygit_{version}_darwin_x86_64.tar.gz
+# macOS arm64: lazygit_{version}_darwin_arm64.tar.gz
+# Windows x86_64: lazygit_{version}_windows_x86_64.zip
+# Windows arm64: lazygit_{version}_windows_arm64.zip
+# Android (Termux): installed via packages/termux.txt (pkg), external skipped
+{{- if eq .chezmoi.os "windows" }}
+[".local/bin/lazygit.exe"]
+    type = "archive-file"
+    url = {{ gitHubLatestReleaseAssetURL "jesseduffield/lazygit" (printf "lazygit_*_windows_%s.zip" (.chezmoi.arch | replace "amd64" "x86_64")) | quote }}
+    executable = true
+    path = "lazygit.exe"
+    refreshPeriod = "168h"
+{{- else if ne .chezmoi.os "android" }}
+[".local/bin/lazygit"]
+    type = "archive-file"
+    url = {{ gitHubLatestReleaseAssetURL "jesseduffield/lazygit" (printf "lazygit_*_%s_%s.tar.gz" .chezmoi.os (.chezmoi.arch | replace "amd64" "x86_64" | replace "aarch64" "arm64")) | quote }}
+    executable = true
+    path = "lazygit"
+    refreshPeriod = "168h"
+{{- end }}
+
 {{- if eq .chezmoi.os "windows" }}
 # VirtualDesktopAccessor - DLL used by AutoHotkey to move windows between virtual desktops
 # Pinned (not "latest"): AutoHotkey keeps the DLL loaded, so an automatic update would fail

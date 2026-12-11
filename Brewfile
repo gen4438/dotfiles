@@ -13,6 +13,7 @@ brew "pwgen"
 # Development tools
 brew "git"
 brew "git-delta"
+brew "lazygit"
 brew "gh"
 brew "cmake"
 brew "ninja"
