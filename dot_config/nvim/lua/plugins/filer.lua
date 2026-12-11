@@ -1,29 +1,4 @@
 return {
-  -- ファイルツリー
-  {
-    "nvim-neo-tree/neo-tree.nvim",
-    branch = "v3.x",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "nvim-tree/nvim-web-devicons", -- not strictly required, but recommended
-      "MunifTanjim/nui.nvim",
-      -- "3rd/image.nvim", -- Optional image support in preview window: See `# Preview Mode` for more information
-    },
-    cmd = {
-      "Neotree"
-    },
-    keys = {
-      { "<c-e><c-e>", ":Neotree toggle<CR>" },
-      { "<c-e><c-f>", ":Neotree reveal_file=<c-r>=expand('%:p')<CR><CR>" },
-    },
-    config = function()
-      -- require("neo-tree").setup({
-      --   popup_border_style = "rounded",
-      -- })
-      vim.api.nvim_set_hl(0, 'NeoTreeTitleBar', { fg = '#00ff00', bg = '#000000' })
-    end,
-  },
-
   {
     'stevearc/oil.nvim',
     ---@module 'oil'
@@ -169,18 +144,16 @@ return {
           desc = "Yank the file name under cursor"
         },
 
-        -- Add custom keybinding for fzf-lua in oil.nvim
+        -- Add custom keybinding for snacks.picker in oil.nvim
         [";ff"] = {
           function()
-            -- Get the current directory from oil
             local current_dir = require("oil").get_current_dir()
             if current_dir then
-              -- Use fzf-lua to search in the current directory
-              require("fzf-lua").files({ cwd = current_dir })
+              Snacks.picker.files({ cwd = current_dir })
             end
           end,
           mode = "n",
-          desc = "Search files with fzf-lua in the current oil directory"
+          desc = "Search files with snacks.picker in the current oil directory"
         },
 
       },

@@ -84,18 +84,16 @@ return {
         ["g."] = { "actions.toggle_hidden", mode = "n" },
         ["g\\"] = { "actions.toggle_trash", mode = "n" },
 
-        -- Add custom keybinding for fzf-lua in oil.nvim
+        -- Add custom keybinding for snacks.picker in oil.nvim
         [";ff"] = {
           function()
-            -- Get the current directory from oil
             local current_dir = require("oil").get_current_dir()
             if current_dir then
-              -- Use fzf-lua to search in the current directory
-              require("fzf-lua").files({ cwd = current_dir })
+              Snacks.picker.files({ cwd = current_dir })
             end
           end,
           mode = "n",
-          desc = "Search files with fzf-lua in the current oil directory"
+          desc = "Search files with snacks.picker in the current oil directory"
         },
 
       },

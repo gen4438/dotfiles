@@ -1,0 +1,203 @@
+-- snacks.nvim 共通設定 (Unix / Windows 共通)
+local M = {}
+
+function M.opts()
+  return {
+    -- 有効化するモジュール（必要なもののみ）
+    bigfile = {
+      enabled = true,
+      size = 100 * 1024, -- 旧 autocmds.lua と同じ 100KB 閾値
+    },
+    bufdelete = { enabled = true },
+    explorer = {
+      enabled = true,
+      replace_netrw = false, -- oil.nvim が default_file_explorer = true のため競合を回避
+    },
+    gitbrowse = { enabled = true },
+    indent = { enabled = true },
+    input = { enabled = true },
+    lazygit = { enabled = true },
+    notifier = { enabled = true },
+    picker = {
+      enabled = true,
+      actions = {
+        files_to_grep = function(picker)
+          require("config.snacks_path_grep").files_to_grep(picker)
+        end,
+        grep_to_files = function(picker)
+          require("config.snacks_path_grep").grep_to_files(picker)
+        end,
+        edit_parent_dir = function(picker, item)
+          if not item or not item.file then
+            return
+          end
+          local parent = vim.fn.fnamemodify(item.file, ":h")
+          picker:close()
+          vim.schedule(function()
+            local cmd = ":e " .. parent .. "/"
+            vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, true, true), "n", true)
+          end)
+        end,
+      },
+      win = {
+        input = {
+          keys = {
+            ["<C-g>"] = { "toggle_ignored", mode = { "i", "n" } },
+          },
+        },
+      },
+      sources = {
+        files = {
+          win = {
+            input = {
+              keys = {
+                ["<C-p>"] = { "files_to_grep", mode = { "i", "n" } },
+                ["<C-e>"] = { "edit_parent_dir", mode = { "i", "n" } },
+              },
+            },
+          },
+        },
+        grep = {
+          win = {
+            input = {
+              keys = {
+                ["<C-p>"] = { "grep_to_files", mode = { "i", "n" } },
+              },
+            },
+          },
+        },
+      },
+    },
+    quickfile = { enabled = true },
+    scope = { enabled = true },
+    scratch = { enabled = true },
+    zen = { enabled = true },
+
+    -- 明示的に無効化するモジュール
+    dashboard = { enabled = false },
+    scroll = { enabled = false },
+    statuscolumn = { enabled = false },
+    terminal = { enabled = false },
+    words = { enabled = false },
+  }
+end
+
+function M.keys()
+  return {
+    -- =========================================================================
+    -- Files & Buffers (既存 ;f* 体系を維持)
+    -- =========================================================================
+    { ";fb", function() Snacks.picker.buffers() end, desc = "Find buffers" },
+    { ";ff", function() Snacks.picker.files() end, desc = "Find files" },
+    { ";fe", function() Snacks.picker.files({ cwd = vim.fn.expand("%:p:h") }) end, desc = "Find files (current dir)" },
+    { ";f.", function() Snacks.picker.files({ cwd = ".", args = { "--max-depth", "1" } }) end, desc = "Find files (shallow)" },
+    { ";fh", function() Snacks.picker.recent() end, desc = "Find recent files" },
+    {
+      ";fp",
+      function()
+        local path = vim.fn.input("Find in dir: ", "", "dir")
+        if path == "" then return end
+        Snacks.picker.files({ cwd = path })
+      end,
+      desc = "Find files in custom directory",
+    },
+
+    -- =========================================================================
+    -- Quickfix, Loclist, Lines & Misc Pickers
+    -- =========================================================================
+    { ";fqq", function() Snacks.picker.qflist() end, desc = "Quickfix list" },
+    { ";fql", function() Snacks.picker.loclist() end, desc = "Location list" },
+    { ";fll", function() Snacks.picker.grep_buffers() end, desc = "Find lines (all buffers)" },
+    { ";flb", function() Snacks.picker.lines() end, desc = "Find lines (current buffer)" },
+    { ";fr", function() Snacks.picker.resume() end, desc = "Resume last search" },
+    { ";fm", function() Snacks.picker.colorschemes() end, desc = "Colorschemes" },
+    { ";fcc", function() Snacks.picker.commands() end, desc = "Commands" },
+    { ";fch", function() Snacks.picker.command_history() end, desc = "Command history" },
+    { ";fk", function() Snacks.picker.keymaps() end, desc = "Keymaps" },
+    { ";fu", function() Snacks.picker.undo() end, desc = "Undo history" },
+    { ";fn", function() Snacks.picker.notifications() end, desc = "Notification history" },
+
+    -- =========================================================================
+    -- Grep (既存 ;g* 体系を維持)
+    -- =========================================================================
+    { ";gg", function() Snacks.picker.grep() end, mode = "n", desc = "Live grep" },
+    { ";gg", function() Snacks.picker.grep_word() end, mode = "x", desc = "Grep visual selection" },
+    { ";gw", function() Snacks.picker.grep_word() end, mode = { "n", "x" }, desc = "Grep word under cursor" },
+    { ";ge", function() Snacks.picker.grep({ cwd = vim.fn.expand("%:p:h") }) end, desc = "Live grep (current dir)" },
+    {
+      ";gp",
+      function()
+        local path = vim.fn.input("Grep in dir: ", "", "dir")
+        if path == "" then return end
+        Snacks.picker.grep({ cwd = path })
+      end,
+      desc = "Grep in custom directory",
+    },
+    { ";fgp", ";gp", mode = "n", remap = true, desc = "Grep in custom directory" },
+
+    -- =========================================================================
+    -- Git (既存 ;g* + fugitive 互換キー + Lazygit)
+    -- =========================================================================
+    { ";gf", function() Snacks.picker.git_files() end, desc = "Git files" },
+    { ";gst", function() Snacks.picker.git_status() end, desc = "Git status" },
+    { ";gcc", function() Snacks.picker.git_log() end, desc = "Git commits" },
+    { ";gcb", function() Snacks.picker.git_log_file() end, desc = "Git buffer commits" },
+    { ";gbr", function() Snacks.picker.git_branches() end, desc = "Git branches" },
+    { ";gss", function() Snacks.picker.git_stash() end, desc = "Git stash" },
+    { "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
+    { "<leader>glh", function() Snacks.lazygit.log_file() end, desc = "Lazygit current file history" },
+    { "<leader>glg", function() Snacks.picker.git_log_line() end, desc = "Git log (current line)" },
+    { "<leader>gd", function() Snacks.picker.git_diff() end, desc = "Git diff (hunks)" },
+    { "<leader>go", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git browser" },
+
+    -- =========================================================================
+    -- LSP Pickers (既存 ;l* 体系を維持)
+    -- =========================================================================
+    { ";lr", function() Snacks.picker.lsp_references() end, desc = "LSP references" },
+    { ";ld", function() Snacks.picker.lsp_definitions() end, desc = "LSP definitions" },
+    { ";ls", function() Snacks.picker.lsp_symbols() end, desc = "LSP document symbols" },
+    { ";li", function() Snacks.picker.lsp_implementations() end, desc = "LSP implementations" },
+    { ";lws", function() Snacks.picker.lsp_workspace_symbols() end, desc = "LSP workspace symbols" },
+    { ";lgb", function() Snacks.picker.diagnostics_buffer() end, desc = "LSP diagnostics (buffer)" },
+    { ";lgg", function() Snacks.picker.diagnostics() end, desc = "LSP diagnostics (workspace)" },
+
+    -- =========================================================================
+    -- Explorer / Undo (旧 neo-tree / undotree キーを維持)
+    -- =========================================================================
+    { "<C-e><C-e>", function() Snacks.explorer() end, desc = "Toggle file explorer" },
+    { "<C-e><C-f>", function() Snacks.explorer.reveal() end, desc = "Reveal current file in explorer" },
+    { "<C-e><C-u>", function() Snacks.picker.undo() end, desc = "Undo history" },
+
+    -- =========================================================================
+    -- Buffer / Zoom / Notifier / Scratch (旧 vim-bufkill / vim-maximizer / junkfile 置換)
+    -- =========================================================================
+    { "<leader>cc", function() Snacks.bufdelete() end, desc = "Delete buffer (keep window)" },
+    { "so", function() Snacks.zen.zoom() end, mode = { "n", "x" }, desc = "Toggle window zoom" },
+    { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss all notifications" },
+    { "<leader>sn", function() Snacks.picker.notifications() end, desc = "Notification history" },
+    { "<leader>js", function() Snacks.scratch() end, desc = "Toggle scratch buffer" },
+    { "<leader>jS", function() Snacks.scratch.select() end, desc = "Select scratch buffer" },
+
+    -- =========================================================================
+    -- 複数ファイルパス挿入 (旧 fzf-lua の <C-o><C-p> を移植)
+    -- =========================================================================
+    {
+      "<C-o><C-p>",
+      function()
+        require("config.snacks_custom").insert_file_paths()
+      end,
+      mode = { "i", "v" },
+      desc = "Insert multiple file paths",
+    },
+  }
+end
+
+function M.init()
+  -- 旧 junkfile.vim 互換コマンド
+  vim.api.nvim_create_user_command("JunkfileOpen", function(opts)
+    local ft = (opts.args and opts.args ~= "") and opts.args or nil
+    Snacks.scratch({ ft = ft })
+  end, { nargs = "?", desc = "Open scratch buffer (JunkfileOpen compat)" })
+end
+
+return M

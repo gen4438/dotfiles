@@ -139,7 +139,7 @@ return {
             -- フォールスルーして文字が消えてしまうため、false にして自前で吸収する。
             accept_word = false,
             accept_line = "<C-l>",
-            next = "<c-f>",
+            next = "<M-]>", -- blink.cmp の <C-f> (ドキュメントスクロール) との競合を回避
             dismiss = "<C-]>",
             toggle_auto_trigger = false,
           }

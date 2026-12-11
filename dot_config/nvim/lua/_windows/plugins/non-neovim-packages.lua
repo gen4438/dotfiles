@@ -6,10 +6,9 @@ return {
     lazy = false,
     opts = {
       ensure_installed = {
-        -- coc-toml が使う TOML LSP。coc-toml 自身のダウンローダーはプロキシ非対応なので mason で入れる
-        -- (パスは coc.lua で tombi.path に設定)
+        -- TOML LSP (lsp_setup.lua で tombi を有効化)
         "tombi",
-        -- PowerShell LSP (coc-powershell の代替。coc.lua で languageserver として登録)
+        -- PowerShell LSP (lsp_setup.lua で powershell_es を有効化)
         "powershell-editor-services",
       },
     },

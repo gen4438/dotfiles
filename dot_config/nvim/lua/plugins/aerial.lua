@@ -7,7 +7,19 @@ return {
       { ';aA', "<cmd>AerialOpen<CR>",      mode = 'n', desc = "Open aerial outline" },
       { ';ao', "<cmd>AerialOpen<CR>",      mode = 'n', desc = "Open aerial outline" },
       { ';an', "<cmd>AerialNavToggle<CR>", mode = 'n', desc = "Toggle aerial navigation" },
-      { ';af', function() require("telescope").extensions.aerial.aerial() end, mode = 'n', desc = "Aerial telescope" },
+      {
+        ';af',
+        function()
+          local aerial = require("aerial")
+          if aerial.snacks_picker then
+            aerial.snacks_picker()
+          else
+            Snacks.picker.lsp_symbols()
+          end
+        end,
+        mode = 'n',
+        desc = "Aerial symbols picker",
+      },
     },
     opts = {
       backends = { "treesitter", "lsp", "markdown", "asciidoc", "man" },
