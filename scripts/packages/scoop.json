@@ -1,6 +1,7 @@
 {
   "apps": [
     "git",
+    "lazygit",
     "nodejs-lts",
     "python",
     "neovim",
