@@ -39,13 +39,13 @@ return {
           keymaps = {
           },
           opts = {
-            completion_provider = "cmp", -- blink|cmp|coc|default
+            completion_provider = "blink", -- blink|cmp|coc|default
           },
 
           slash_commands = {
             ["file"] = {
               opts = {
-                provider = "fzf_lua",
+                provider = "snacks",
                 contains_code = true,
               },
             },

@@ -153,46 +153,6 @@ return {
     end,
   },
 
-  -- Easy motion
-  {
-    'easymotion/vim-easymotion',
-    event = "BufEnter",
-    init = function()
-      vim.g.EasyMotion_smartcase = 1
-    end,
-    keys = {
-      { '<leader>/', '<Plug>(easymotion-sn)',        mode = { "n" },      desc = "EasyMotion search" },
-      { '<leader>j', '<Plug>(easymotion-j)',         mode = { "n", "x" }, desc = "EasyMotion down" },
-      { '<leader>k', '<Plug>(easymotion-k)',         mode = { "n", "x" }, desc = "EasyMotion up" },
-      { '<leader>w', '<Plug>(easymotion-overwin-w)', mode = { "n" },      desc = "EasyMotion word" },
-    }
-  },
-
-  -- Quick-scope（f/F移動を強化）
-  {
-    'unblevable/quick-scope',
-    event = "BufEnter",
-    init = function()
-      vim.g.qs_lazy_highlight = 1
-      vim.g.qs_hi_priority = 2
-    end,
-    config = function()
-      -- VSCode環境で動作するための明示的なハイライト設定
-      vim.api.nvim_set_hl(0, 'QuickScopePrimary', {
-        fg = '#afff5f',
-        underline = true,
-        ctermfg = 155,
-        cterm = { underline = true }
-      })
-      vim.api.nvim_set_hl(0, 'QuickScopeSecondary', {
-        fg = '#5fffff',
-        underline = true,
-        ctermfg = 81,
-        cterm = { underline = true }
-      })
-    end
-  },
-
   -- visual modeの範囲選択を簡単に
   {
     'terryma/vim-expand-region',

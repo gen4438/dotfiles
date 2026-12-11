@@ -66,7 +66,7 @@ return {
             -- accept_word は copilot 組み込みではなく自前マップ（下記参照）。
             accept_word = false,
             accept_line = "<C-l>",
-            next = "<c-f>",
+            next = "<M-]>", -- blink.cmp の <C-f> (ドキュメントスクロール) との競合を回避
             dismiss = "<C-]>",
             toggle_auto_trigger = false,
           }

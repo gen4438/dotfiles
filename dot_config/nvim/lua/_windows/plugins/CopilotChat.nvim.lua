@@ -225,7 +225,7 @@ return {
         desc = "CopilotChat - Help",
       },
 
-      -- Show prompts actions via vim.ui.select (fzf-lua が register_ui_select 済み)
+      -- Show prompts actions via vim.ui.select (snacks.picker が ui.select を提供)
       {
         ";cp",
         function()
@@ -317,51 +317,11 @@ return {
         desc = "CopilotChat - Write commit message in Japanese",
       },
 
-      -- Search saved chat history with fzf (formatted for readability)
+      -- Search saved chat history with snacks.picker
       {
         ";cgg",
         function()
-          local history_path = vim.fn.stdpath('data') .. '/copilotchat_history'
-          -- Check if directory exists
-          if vim.fn.isdirectory(history_path) == 0 then
-            vim.notify("No chat history directory found: " .. history_path, vim.log.levels.WARN)
-            return
-          end
-
-          -- Use jq to format JSON for better grep results
-          -- Each message is converted to: [filename] role: content
-          require('fzf-lua').fzf_exec(
-            string.format(
-              "cd %s && for file in *.json; do " ..
-              "  [ -f \"$file\" ] && jq -r --arg fname \"$file\" " ..
-              "    '.[] | \"[\" + $fname + \"] \" + .role + \": \" + .content' \"$file\" 2>/dev/null; " ..
-              "done",
-              vim.fn.shellescape(history_path)
-            ),
-            {
-              prompt = 'Copilot History❯ ',
-              actions = {
-                ['default'] = function(selected)
-                  if not selected or #selected == 0 then return end
-                  -- Extract filename from [filename] format
-                  local filename = selected[1]:match("%[(.-)%]")
-                  if filename then
-                    local filepath = history_path .. '/' .. filename
-                    vim.cmd('edit ' .. vim.fn.fnameescape(filepath))
-                  end
-                end
-              },
-              fzf_opts = {
-                ['--delimiter'] = "': '",
-                ['--preview-window'] = 'right:60%:wrap',
-                ['--preview'] = string.format(
-                  "filename=$(echo {} | sed 's/.*\\[\\(.*\\)\\].*/\\1/'); " ..
-                  "[ -f '%s'/$filename ] && jq -C -r '.[] | \"[\" + .role + \"]\\n\" + .content + \"\\n\"' '%s'/$filename 2>/dev/null || echo 'File not found: '$filename",
-                  history_path, history_path
-                )
-              }
-            }
-          )
+          require("config.snacks_custom").copilot_chat_history()
         end,
         mode = { "n" },
         remap = false,

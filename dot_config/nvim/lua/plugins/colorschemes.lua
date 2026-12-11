@@ -104,9 +104,11 @@ return {
         end,
         default_integrations = true,
         integrations = {
-          cmp = true,
+          blink_cmp = true,
+          cmp = false,
+          flash = true,
           gitsigns = true,
-          nvimtree = true,
+          snacks = true,
           treesitter = true,
           notify = false,
           mini = {

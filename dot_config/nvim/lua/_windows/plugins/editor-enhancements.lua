@@ -1,15 +1,5 @@
 -- エディタの機能を拡張するプラグイン
 return {
-  -- Undo history tree
-  {
-    "jiaoshijie/undotree",
-    name = "undotree-lua",
-    lazy = true,
-    config = true,
-    keys = {
-      { "<c-e><c-u>", "<cmd>lua require('undotree').toggle()<cr>", desc = "Toggle undo tree" },
-    },
-  },
   {
     "folke/which-key.nvim",
     lazy = true,
@@ -53,43 +43,6 @@ return {
     },
     config = function()
       vim.o.statusline = '%{anzu#search_status()}'
-    end
-  },
-
-  -- Easy motion
-  {
-    'easymotion/vim-easymotion',
-    lazy = true,
-    init = function()
-      vim.g.EasyMotion_smartcase = 1
-    end,
-    keys = {
-      { '<leader>/', '<Plug>(easymotion-sn)',        mode = { "n" },      desc = "EasyMotion search" },
-      { '<leader>j', '<Plug>(easymotion-j)',         mode = { "n", "x" }, desc = "EasyMotion down" },
-      { '<leader>k', '<Plug>(easymotion-k)',         mode = { "n", "x" }, desc = "EasyMotion up" },
-      { '<leader>w', '<Plug>(easymotion-overwin-w)', mode = { "n" },      desc = "EasyMotion word" },
-    }
-  },
-  -- Quick scope: highlight unique characters for f/F/t/T movement
-  {
-    'unblevable/quick-scope',
-    event = "BufEnter",
-    init = function()
-      vim.g.qs_lazy_highlight = 1
-      vim.g.qs_hi_priority = 2
-    end,
-    config = function()
-      local qsg = vim.api.nvim_create_augroup('quick-scope', { clear = true })
-      vim.api.nvim_create_autocmd('ColorScheme', {
-        pattern = "*",
-        group = qsg,
-        command = "highlight QuickScopePrimary guifg='#afff5f' gui=underline ctermfg=155 cterm=underline",
-      })
-      vim.api.nvim_create_autocmd('ColorScheme', {
-        pattern = "*",
-        group = qsg,
-        command = "highlight QuickScopeSecondary guifg='#5fffff' gui=underline ctermfg=81 cterm=underline",
-      })
     end
   },
 
@@ -158,41 +111,11 @@ return {
     }
   },
 
-  -- 分割の最大化・リストア
-  {
-    'szw/vim-maximizer',
-    lazy = true,
-    init = function()
-      vim.g.maximizer_set_default_mapping = 0
-    end,
-    keys = {
-      { "so", ":MaximizerToggle<CR>",   mode = "n", desc = "Toggle window maximize" },
-      { "so", ":MaximizerToggle<CR>gv", mode = "v", desc = "Toggle window maximize (restore visual)" },
-    }
-  },
-
   -- 矩形選択に対して:<range>!<filter>を実行
   {
     'vim-scripts/vis',
     lazy = true,
     cmd = { "B", "S" },
-  },
-
-  -- 一時ファイル作成
-  {
-    'Shougo/junkfile.vim',
-    lazy = true,
-    cmd = { "JunkfileOpen" },
-    config = function()
-      vim.api.nvim_create_user_command(
-        'JunkfileOpen',
-        function(opts)
-          local args = opts.args or ''
-          vim.fn['junkfile#open'](os.date('%Y-%m-%d-%H%M%S.') .. args)
-        end,
-        { nargs = '?' }
-      )
-    end
   },
 
   -- ファイル内での別位置の行を始点としたdiff
@@ -219,20 +142,6 @@ return {
     --   { '<leader>di', '<Plug>DrawItStart', mode = 'n' },
     --   { '<leader>ds', '<Plug>DrawItStop',  mode = 'n' },
     -- }
-  },
-
-  -- ウィンドウを閉じずにbuffer削除
-  {
-    'qpkorr/vim-bufkill',
-    lazy = true,
-    event = 'BufEnter',
-    init = function()
-      vim.g.BufKillCreateMappings = 0
-      vim.g.BufKillActionWhenBufferDisplayedInAnotherWindow = 'kill'
-    end,
-    keys = {
-      { "<leader>cc", ":BD<CR>", mode = "n", desc = "Delete buffer (keep window)" },
-    }
   },
 
   -- Abbreviation + Substitution + Coercion
