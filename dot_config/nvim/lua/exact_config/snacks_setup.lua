@@ -136,18 +136,18 @@ function M.keys()
     { ";fgp", ";gp", mode = "n", remap = true, desc = "Grep in custom directory" },
 
     -- =========================================================================
-    -- Git (既存 ;g* + fugitive 互換キー + Lazygit)
+    -- Git (既存 ;g* Picker + Lazygit / Gitbrowse。vim-fugitive と競合しないよう棲み分け)
     -- =========================================================================
     { ";gf", function() Snacks.picker.git_files() end, desc = "Git files" },
     { ";gst", function() Snacks.picker.git_status() end, desc = "Git status" },
     { ";gcc", function() Snacks.picker.git_log() end, desc = "Git commits" },
     { ";gcb", function() Snacks.picker.git_log_file() end, desc = "Git buffer commits" },
+    { ";gcl", function() Snacks.picker.git_log_line() end, desc = "Git log (current line)" },
+    { ";gd", function() Snacks.picker.git_diff() end, desc = "Git diff (hunks)" },
     { ";gbr", function() Snacks.picker.git_branches() end, desc = "Git branches" },
     { ";gss", function() Snacks.picker.git_stash() end, desc = "Git stash" },
     { "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
-    { "<leader>glh", function() Snacks.lazygit.log_file() end, desc = "Lazygit current file history" },
-    { "<leader>glg", function() Snacks.picker.git_log_line() end, desc = "Git log (current line)" },
-    { "<leader>gd", function() Snacks.picker.git_diff() end, desc = "Git diff (hunks)" },
+    { "<leader>gL", function() Snacks.lazygit.log_file() end, desc = "Lazygit current file history" },
     { "<leader>go", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git browser" },
 
     -- =========================================================================
