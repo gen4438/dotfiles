@@ -27,6 +27,7 @@ function M.opts()
       },
       ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
       ["<C-y>"] = { "select_and_accept", "fallback" },
+      ["<CR>"] = { "accept", "fallback" },
     },
 
     appearance = {
@@ -34,9 +35,16 @@ function M.opts()
     },
 
     completion = {
+      menu = {
+        -- vim-trailing-whitespace の ExtraWhitespace が補完メニューのパディング空白を赤くするのを防止
+        winhighlight = "Normal:BlinkCmpMenu,FloatBorder:BlinkCmpMenuBorder,CursorLine:BlinkCmpMenuSelection,Search:None,ExtraWhitespace:None",
+      },
       documentation = {
         auto_show = true,
         auto_show_delay_ms = 200,
+        window = {
+          winhighlight = "Normal:BlinkCmpDoc,FloatBorder:BlinkCmpDocBorder,EndOfBuffer:BlinkCmpDoc,Search:None,ExtraWhitespace:None",
+        },
       },
       list = {
         selection = {
@@ -57,6 +65,7 @@ function M.opts()
         ["<Tab>"] = { "show_and_insert", "select_next" },
         ["<S-Tab>"] = { "select_prev", "fallback" },
         ["<C-y>"] = { "select_and_accept", "fallback" },
+        ["<CR>"] = { "accept", "fallback" },
         ["<C-e>"] = { "cancel", "fallback" },
         -- keymaps.lua のコマンドラインパス挿入 (<C-p>: フルパス, <C-n>: ファイル名) を維持
         ["<C-p>"] = false,
