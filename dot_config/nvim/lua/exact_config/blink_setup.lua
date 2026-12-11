@@ -90,9 +90,31 @@ function M.opts()
       },
     },
 
-    fuzzy = {
-      implementation = "prefer_rust_with_warning",
-    },
+    fuzzy = (function()
+      local ok_proxy, proxy = pcall(require, "config.proxy")
+      local prebuilt = {
+        download = true,
+        proxy = {
+          from_env = true,
+          url = ok_proxy and proxy.url or nil,
+        },
+      }
+      local extra_curl_args = {}
+      if ok_proxy and proxy.ca_bundle then
+        table.insert(extra_curl_args, "--cacert")
+        table.insert(extra_curl_args, proxy.ca_bundle)
+      end
+      if vim.fn.has("win32") == 1 then
+        table.insert(extra_curl_args, "--ssl-no-revoke")
+      end
+      if #extra_curl_args > 0 then
+        prebuilt.extra_curl_args = extra_curl_args
+      end
+      return {
+        implementation = "prefer_rust_with_warning",
+        prebuilt_binaries = prebuilt,
+      }
+    end)(),
   }
 end
 
