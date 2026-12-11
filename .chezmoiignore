@@ -248,9 +248,14 @@ logs/
 # LOCAL CONFIGURATION FILES - User manages these directly
 # ==============================================================================
 
-# Neovim local configuration files - User manages these directly
-dot_config/nvim/lua/config/*.local.lua
-dot_config/nvim/lua/plugins/*.local.lua
+# Neovim local configuration files - User manages these directly (target paths for exact_ dirs)
+.config/nvim/local.lua
+.config/nvim/ui.local.lua
+.config/nvim/lua/config/*.local.lua
+.config/nvim/lua/plugins/*.local.lua
+.config/nvim/lua/_windows/plugins/*.local.lua
+.config/nvim/lua/_vscode/config/*.local.lua
+.config/nvim/lua/_vscode/plugins/*.local.lua
 
 # ==============================================================================
 # PLATFORM-SPECIFIC INCLUDES

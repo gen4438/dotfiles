@@ -1,0 +1,67 @@
+-- Chezmoi のプロキシ設定 (.chezmoi.toml.tmpl) を Neovim と各プラグインへ反映するモジュール
+-- chezmoi apply 時に .chezmoi.toml の data.proxy_url / no_proxy / proxy_ca_bundle が埋め込まれる
+local M = {}
+
+local function non_empty(v)
+  if type(v) == "string" and v ~= "" then
+    return v
+  end
+  return nil
+end
+
+local CHEZMOI_PROXY_URL = {{ get . "proxy_url" | default "" | quote }}
+local CHEZMOI_NO_PROXY = {{ get . "no_proxy" | default "" | quote }}
+local CHEZMOI_CA_BUNDLE = {{ get . "proxy_ca_bundle" | default "" | quote }}
+
+-- Chezmoi 設定を優先し、未設定時は環境変数へフォールバック
+M.url = non_empty(CHEZMOI_PROXY_URL)
+    or non_empty(vim.env.https_proxy)
+    or non_empty(vim.env.HTTPS_PROXY)
+    or non_empty(vim.env.http_proxy)
+    or non_empty(vim.env.HTTP_PROXY)
+
+M.no_proxy = non_empty(CHEZMOI_NO_PROXY)
+    or non_empty(vim.env.no_proxy)
+    or non_empty(vim.env.NO_PROXY)
+
+M.ca_bundle = non_empty(CHEZMOI_CA_BUNDLE)
+    or non_empty(vim.env.SSL_CERT_FILE)
+    or non_empty(vim.env.CURL_CA_BUNDLE)
+
+-- Neovim プロセスおよび子プロセス (mason / treesitter / curl / LSP 等) へ環境変数を反映
+function M.setup()
+  if M.url then
+    for _, key in ipairs({ "http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY" }) do
+      if not non_empty(vim.env[key]) then
+        vim.env[key] = M.url
+      end
+    end
+    -- copilot.lua 用 (setup 前に設定)
+    vim.g.copilot_proxy = M.url
+  end
+
+  if M.no_proxy then
+    for _, key in ipairs({ "no_proxy", "NO_PROXY" }) do
+      if not non_empty(vim.env[key]) then
+        vim.env[key] = M.no_proxy
+      end
+    end
+  end
+
+  if M.ca_bundle then
+    for _, key in ipairs({
+      "SSL_CERT_FILE",
+      "CURL_CA_BUNDLE",
+      "REQUESTS_CA_BUNDLE",
+      "NODE_EXTRA_CA_CERTS",
+      "PIP_CERT",
+      "CARGO_HTTP_CAINFO",
+    }) do
+      if not non_empty(vim.env[key]) then
+        vim.env[key] = M.ca_bundle
+      end
+    end
+  end
+end
+
+return M
