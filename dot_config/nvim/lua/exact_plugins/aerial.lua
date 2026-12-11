@@ -97,11 +97,33 @@ return {
         vim.keymap.set("n", "[a", "<cmd>AerialPrev<CR>", { buffer = bufnr, desc = "Previous aerial item" })
         vim.keymap.set("n", "]a", "<cmd>AerialNext<CR>", { buffer = bufnr, desc = "Next aerial item" })
       end,
+      lsp = {
+        -- Neovim 0.12+/0.13 での publishDiagnostics 通知ハンドラでの nil uri エラーを回避
+        diagnostics_trigger_update = false,
+        update_when_errors = true,
+        update_delay = 300,
+      },
       markdown = {
         update_delay = 100,
       },
     },
     config = function(_, opts)
+      -- Neovim 0.13-dev (vim.uri 未搭載ビルド) で aerial の on_publish_diagnostics が
+      -- vim.uri.to_buf(uri) を呼んでクラッシュする不具合のワークアラウンド
+      -- (hook_handlers() が関数参照を保持するため aerial.setup() より前に差し替える)
+      if vim.fn.has("nvim-0.13") == 1 and not vim.uri then
+        local ok_cb, lsp_cb = pcall(require, "aerial.backends.lsp.callbacks")
+        if ok_cb and type(lsp_cb.on_publish_diagnostics) == "function" then
+          local orig_on_diag = lsp_cb.on_publish_diagnostics
+          lsp_cb.on_publish_diagnostics = function(err, result, ctx, cfg)
+            if not require("aerial.config").lsp.diagnostics_trigger_update then
+              return
+            end
+            return orig_on_diag(err, result, ctx, cfg)
+          end
+        end
+      end
+
       local aerial = require("aerial")
       aerial.setup(opts)
 
