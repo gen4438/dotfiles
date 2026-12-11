@@ -13,6 +13,7 @@ function M.opts()
       enabled = true,
       replace_netrw = false, -- oil.nvim が default_file_explorer = true のため競合を回避
     },
+    git = { enabled = true },
     gitbrowse = { enabled = true },
     indent = { enabled = true },
     input = { enabled = true },
@@ -147,7 +148,9 @@ function M.keys()
     { ";gbr", function() Snacks.picker.git_branches() end, desc = "Git branches" },
     { ";gss", function() Snacks.picker.git_stash() end, desc = "Git stash" },
     { "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit" },
-    { "<leader>gL", function() Snacks.lazygit.log_file() end, desc = "Lazygit current file history" },
+    { "<leader>glh", function() Snacks.lazygit.log_file() end, desc = "Lazygit current file history" },
+    { "<leader>glg", function() Snacks.picker.git_log_line() end, desc = "Git log (current line)" },
+    { "<leader>gb", function() Snacks.git.blame_line() end, desc = "Git blame line" },
     { "<leader>go", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git browser" },
 
     -- =========================================================================

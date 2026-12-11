@@ -34,11 +34,11 @@ end
 local copilot_authed = has_copilot_auth()
 
 return {
-  -- Copilot LSP: NES (Next Edit Suggestion) 機能を提供
+  -- Copilot LSP: NES (Next Edit Suggestion) 機能（無効化）
   {
     "copilotlsp-nvim/copilot-lsp",
     lazy = true,
-    enabled = copilot_authed,
+    enabled = false,
     event = "InsertEnter",
     init = function()
       -- NES (Next Edit Suggestion) のデバウンス時間（ミリ秒）
@@ -105,9 +105,6 @@ return {
     -- InsertEnter での自動起動は認証済み環境のみに限定する
     cmd = "Copilot",
     event = copilot_authed and "InsertEnter" or nil,
-    dependencies = copilot_authed and {
-      "copilotlsp-nvim/copilot-lsp", -- NES 機能のために必要
-    } or nil,
     config = function()
       local ok_proxy, proxy = pcall(require, "config.proxy")
       if ok_proxy and proxy.url then
