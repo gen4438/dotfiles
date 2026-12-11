@@ -3,6 +3,26 @@ local M = {}
 
 function M.opts()
   return {
+    -- snacks.picker 入力欄などのプロンプト/特殊バッファでは無効化 (Tab 選択との競合防止)
+    -- ただし codecompanion / CopilotChat のチャットバッファでは有効を維持
+    enabled = function()
+      local bt = vim.bo.buftype
+      local ft = vim.bo.filetype
+      if ft == "snacks_picker_input" or ft == "snacks_input" or ft == "DressingInput" then
+        return false
+      end
+      if bt == "prompt" then
+        return false
+      end
+      if bt == "nofile" then
+        if ft == "codecompanion" or ft == "copilot-chat" or vim.api.nvim_buf_get_name(0):match("copilot%-") then
+          return true
+        end
+        return false
+      end
+      return vim.b.completion ~= false
+    end,
+
     keymap = {
       preset = "default",
       ["<Tab>"] = {
