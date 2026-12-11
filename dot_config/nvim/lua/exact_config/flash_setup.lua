@@ -7,6 +7,9 @@ function M.opts()
     modes = {
       char = {
         enabled = true, -- quick-scope 代替: f/F/t/T の強化
+        -- `;` と `,` はプレフィックス (Picker / <leader>) として使うため除外
+        -- (which-key のトリガー登録が flash の `;` マップでブロックされるのを防止)
+        keys = { "f", "F", "t", "T" },
       },
     },
   }
