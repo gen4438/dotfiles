@@ -108,7 +108,10 @@ return {
       enabled = false,
       -- vim-markdown が conceal を制御するので render-markdown 側では変更しない
       win_options = {
-        conceallevel = { rendered = 2, default = vim.api.nvim_get_option_value('conceallevel', {}) },
+        conceallevel = { default = vim.o.conceallevel, rendered = 2 },
+        -- anti_conceal=false のまま concealcursor='' だとカーソル行だけ生記号が露出して崩れるため
+        -- Normal/Command モードではカーソル行も conceal を維持する (Insert 時は生テキストで編集可能)
+        concealcursor = { default = vim.o.concealcursor, rendered = 'nc' },
       },
       -- カーソル行でもレンダリングを維持する
       anti_conceal = { enabled = false },

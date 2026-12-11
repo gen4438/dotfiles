@@ -25,29 +25,9 @@ function M.opts()
 
     keymap = {
       preset = "default",
-      ["<Tab>"] = {
-        -- Copilot NES (Next Edit Suggestion) が表示中なら優先して適用
-        function()
-          local bufnr = vim.api.nvim_get_current_buf()
-          if vim.b[bufnr].nes_state then
-            local ok, nes = pcall(require, "copilot-lsp.nes")
-            if ok then
-              local applied = nes.walk_cursor_start_edit()
-                  or (nes.apply_pending_nes() and nes.walk_cursor_end_edit())
-              if applied then
-                return true
-              end
-            end
-          end
-          return false
-        end,
-        "select_next",
-        "snippet_forward",
-        "fallback",
-      },
+      ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
       ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
       ["<C-y>"] = { "select_and_accept", "fallback" },
-      ["<CR>"] = { "accept", "fallback" },
     },
 
     appearance = {

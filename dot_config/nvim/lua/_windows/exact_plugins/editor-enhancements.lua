@@ -6,6 +6,21 @@ return {
     event = "VeryLazy",
     opts = {
       preset = "modern",
+      triggers = {
+        { "<auto>", mode = "nxso" },
+        { ";", mode = { "n", "x" } },
+        { "s", mode = { "n" } },
+      },
+      spec = {
+        { ";", group = "Picker / AI / Outline", mode = { "n", "x" } },
+        { ";f", group = "Find" },
+        { ";g", group = "Grep / Git", mode = { "n", "x" } },
+        { ";l", group = "LSP" },
+        { ";c", group = "Copilot / AI", mode = { "n", "x" } },
+        { ";d", group = "Diff" },
+        { "<leader>g", group = "Git", mode = { "n", "v" } },
+        { "s", group = "Window / Buffer" },
+      },
     },
     keys = {
       {

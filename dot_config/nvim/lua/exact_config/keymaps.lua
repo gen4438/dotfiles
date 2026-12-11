@@ -159,7 +159,6 @@ vim.keymap.set('n', '<leader>z', ':lcd <c-r>=getcwd(-1)<CR><CR>', { desc = "Chan
 vim.keymap.set('n', '<leader>Z', ':cd <c-r>=getcwd(-1)<CR><CR>', { desc = "Change to global directory (global)" })
 
 -- File editing shortcuts
-vim.keymap.set('n', '<leader>e', ':e <C-R>=expand("%:p:h") . "/" <CR>', { desc = "Edit file in current directory" })
 -- vim.keymap.set('n', '<leader>te', ':tabe <C-R>=expand("%:p:h") . "/" <CR>', { desc = "Edit in new tab" })
 
 -- gf: open file under cursor (or visual selection); create new buffer if missing
