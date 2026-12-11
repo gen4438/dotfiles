@@ -98,9 +98,15 @@ return {
         cmd_prefix                     = "Prt",
         curl_params                    = (function()
           local params = {}
-          if os.getenv("http_proxy") then
+          local ok, p = pcall(require, "config.proxy")
+          local proxy_url = (ok and p.url) or os.getenv("https_proxy") or os.getenv("http_proxy")
+          if proxy_url then
             table.insert(params, "--proxy")
-            table.insert(params, os.getenv("http_proxy"))
+            table.insert(params, proxy_url)
+          end
+          if ok and p.ca_bundle then
+            table.insert(params, "--cacert")
+            table.insert(params, p.ca_bundle)
           end
           return params
         end)(),

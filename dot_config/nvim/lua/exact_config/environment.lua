@@ -287,20 +287,24 @@ end
 
 -- Curl configuration for corporate proxy environments
 M.setup_curl = function()
-  if not M.is_windows() then
+  if vim.env.CURL_HOME and vim.env.CURL_HOME ~= '' then
     return
   end
 
-  -- Use _curlrc in nvim config dir for --ssl-no-revoke
+  -- Use _curlrc in nvim config dir (generated from _curlrc.tmpl by chezmoi)
   local curlrc_dir = vim.fn.stdpath('config')
   local curlrc_path = curlrc_dir .. '/_curlrc'
-  if vim.fn.filereadable(curlrc_path) == 1 then
+  if vim.fn.filereadable(curlrc_path) == 1 and vim.fn.getfsize(curlrc_path) > 0 then
     vim.env.CURL_HOME = curlrc_dir
   end
 end
 
 -- Main setup function
 M.setup = function()
+  local ok_proxy, proxy = pcall(require, 'config.proxy')
+  if ok_proxy then
+    proxy.setup()
+  end
   M.setup_python()
   M.setup_nodejs()
   M.setup_clipboard()

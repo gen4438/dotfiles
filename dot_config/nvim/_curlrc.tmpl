@@ -1,0 +1,15 @@
+{{- if eq .chezmoi.os "windows" -}}
+--ssl-no-revoke
+{{ end -}}
+{{- $proxy_url := get . "proxy_url" | default "" -}}
+{{- if $proxy_url -}}
+proxy = {{ $proxy_url | quote }}
+{{ end -}}
+{{- $no_proxy := get . "no_proxy" | default "" -}}
+{{- if $no_proxy -}}
+noproxy = {{ $no_proxy | quote }}
+{{ end -}}
+{{- $ca := get . "proxy_ca_bundle" | default "" -}}
+{{- if $ca -}}
+cacert = {{ $ca | quote }}
+{{ end -}}

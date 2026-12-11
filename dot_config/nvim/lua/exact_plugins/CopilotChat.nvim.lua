@@ -40,7 +40,11 @@ return {
         -- Static config starts here (can be configured only via setup function)
         debug = false,                                                      -- Enable debug logging (same as 'log_level = 'debug')
         log_level = 'info',                                                 -- Log level to use, 'trace', 'debug', 'info', 'warn', 'error', 'fatal'
-        proxy = os.getenv("http_proxy") or os.getenv("https_proxy") or nil, -- [protocol://]host[:port] Use this proxy
+        proxy = (function()
+          local ok, p = pcall(require, "config.proxy")
+          if ok and p.url then return p.url end
+          return os.getenv("https_proxy") or os.getenv("http_proxy") or nil
+        end)(), -- [protocol://]host[:port] Use this proxy
         allow_insecure = false,                                             -- Allow insecure server connections
 
         history_path = vim.fn.stdpath('data') .. '/copilotchat_history',    -- Default path to stored history

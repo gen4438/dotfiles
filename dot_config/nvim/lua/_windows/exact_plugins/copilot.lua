@@ -38,6 +38,11 @@ return {
     cmd = "Copilot",
     event = copilot_authed and "InsertEnter" or nil,
     config = function()
+      local ok_proxy, proxy = pcall(require, "config.proxy")
+      if ok_proxy and proxy.url then
+        vim.g.copilot_proxy = proxy.url
+      end
+
       -- ハイライト設定（github/copilot.vim から移行）
       require("copilot").setup({
         panel = {

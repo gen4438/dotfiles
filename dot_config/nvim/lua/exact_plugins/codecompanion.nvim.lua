@@ -19,7 +19,11 @@ return {
           language = "Japanese",
           -- allow_insecure = true,
           -- proxy = "socks5://127.0.0.1:9999",
-          proxy = os.getenv("http_proxy") or os.getenv("https_proxy") or nil,
+          proxy = (function()
+            local ok, p = pcall(require, "config.proxy")
+            if ok and p.url then return p.url end
+            return os.getenv("https_proxy") or os.getenv("http_proxy") or nil
+          end)(),
         },
         azure_openai = function()
           return require("codecompanion.adapters").extend("azure_openai", {
