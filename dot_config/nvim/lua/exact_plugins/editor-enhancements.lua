@@ -197,7 +197,63 @@ return {
     lazy = true,
     event = 'BufEnter',
     init = function()
-      vim.g.extra_whitespace_ignored_filetypes = nil
+      vim.g.extra_whitespace_ignored_filetypes = {
+        "blink-cmp-menu",
+        "blink-cmp-documentation",
+        "blink-cmp-signature",
+        "snacks_picker_list",
+        "snacks_picker_input",
+        "snacks_picker_preview",
+        "snacks_notif",
+        "snacks_notif_history",
+        "snacks_input",
+        "snacks_win",
+        "oil",
+        "aerial",
+        "help",
+        "lazy",
+        "mason",
+        "qf",
+        "checkhealth",
+      }
+    end,
+    config = function()
+      local ignored_set = {}
+      for _, ft in ipairs(vim.g.extra_whitespace_ignored_filetypes or {}) do
+        ignored_set[ft] = true
+      end
+
+      -- blink.cmp / snacks.nvim 等のフローティングウィンドウや特殊バッファでは強調を解除
+      local function clear_extra_whitespace(win)
+        if not vim.api.nvim_win_is_valid(win) then
+          return
+        end
+        local buf = vim.api.nvim_win_get_buf(win)
+        local cfg = vim.api.nvim_win_get_config(win)
+        local is_float = cfg and cfg.relative and cfg.relative ~= ""
+        if is_float or vim.bo[buf].buftype ~= "" or ignored_set[vim.bo[buf].filetype] then
+          vim.api.nvim_win_call(win, function()
+            for _, m in ipairs(vim.fn.getmatches(win)) do
+              if m.group == "ExtraWhitespace" then
+                pcall(vim.fn.matchdelete, m.id, win)
+              end
+            end
+            vim.cmd("silent! syntax clear ExtraWhitespace")
+          end)
+        end
+      end
+
+      local group = vim.api.nvim_create_augroup("FixTrailingWhitespaceFloats", { clear = true })
+      vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "WinNew", "FileType", "CmdlineEnter", "CmdlineChanged" }, {
+        group = group,
+        callback = function()
+          vim.schedule(function()
+            for _, win in ipairs(vim.api.nvim_list_wins()) do
+              clear_extra_whitespace(win)
+            end
+          end)
+        end,
+      })
     end,
     cmd = { "FixWhitespace" },
   },
