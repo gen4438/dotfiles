@@ -158,6 +158,7 @@ return {
         filetypes = {
           -- github/copilot.vim の設定を移行
           csv = false,
+          tsv = false,
           env = false,
           yaml = true,
           markdown = true,
