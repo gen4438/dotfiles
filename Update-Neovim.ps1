@@ -14,12 +14,12 @@ function Write-Header {
 
 function Write-Success {
     param([string]$Message)
-    Write-Host "✅ $Message" -ForegroundColor Green
+    Write-Host "[OK] $Message" -ForegroundColor Green
 }
 
 function Write-Info {
     param([string]$Message)
-    Write-Host "🔄 $Message" -ForegroundColor Yellow
+    Write-Host "[RUN] $Message" -ForegroundColor Yellow
 }
 
 function Update-NeovimLazy {
@@ -63,7 +63,7 @@ function Update-NeovimEnvironment {
     }
 
     if (-not $pythonUpdated) {
-        Write-Host "⚠️  Python environment not found" -ForegroundColor Yellow
+        Write-Host "[WARN] Python environment not found" -ForegroundColor Yellow
     }
 
     # Node.js environment update
@@ -75,7 +75,7 @@ function Update-NeovimEnvironment {
         }
     }
     else {
-        Write-Host "⚠️  npm not found" -ForegroundColor Yellow
+        Write-Host "[WARN] npm not found" -ForegroundColor Yellow
     }
 
     Write-Success "Environment updated"

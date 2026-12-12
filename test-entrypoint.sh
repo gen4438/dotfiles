@@ -65,14 +65,14 @@ EOF
     # Note: Some onchange scripts may fail in test environment, but that's expected
     chezmoi apply --exclude encrypted || {
         echo ""
-        echo "⚠️  Warning: Some scripts failed, but basic setup completed."
+        echo "[WARN] Some scripts failed, but basic setup completed."
         echo "This is normal in test environment (missing development tools, etc.)"
         echo ""
     }
 
     echo ""
     echo "==================================================================="
-    echo "✅ Chezmoi configuration applied!"
+    echo "[OK] Chezmoi configuration applied!"
     echo "==================================================================="
     echo ""
     echo "You can now:"

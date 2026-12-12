@@ -61,5 +61,5 @@ COST_FMT=$(printf '$%.2f' "$COST")
 CTX="${PCT}% ($(humanize "$USED")/$(humanize "$SIZE"))"
 
 # --- 出力（2 行） ---
-echo -e "${CYAN}[${MODEL_LABEL}]${RESET} 📁 ${DIR_NAME}"
-echo -e "${BAR_COLOR}${BAR}${RESET} ${CTX} ${DIM}|${RESET} ${YELLOW}${COST_FMT}${RESET} ${DIM}|${RESET} ⏱️ ${DUR_FMT} ${DIM}|${RESET} ${GREEN}+${ADD}${RESET}/${RED}-${DEL}${RESET}"
+echo -e "${CYAN}[${MODEL_LABEL}]${RESET} ${DIR_NAME}"
+echo -e "${BAR_COLOR}${BAR}${RESET} ${CTX} ${DIM}|${RESET} ${YELLOW}${COST_FMT}${RESET} ${DIM}|${RESET} ${DUR_FMT} ${DIM}|${RESET} ${GREEN}+${ADD}${RESET}/${RED}-${DEL}${RESET}"

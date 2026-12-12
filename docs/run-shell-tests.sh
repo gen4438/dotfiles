@@ -14,10 +14,10 @@ run_test() {
     
     echo -n "Testing $test_name... "
     if eval "$test_command" >/dev/null 2>&1; then
-        echo "✅ PASS"
+        echo "[PASS]"
         ((passed_tests++))
     else
-        echo "❌ FAIL"
+        echo "[FAIL]"
         ((failed_tests++))
     fi
     ((total_tests++))
@@ -60,14 +60,14 @@ run_test "bash PATH deduplication" "bash --rcfile ~/.bashrc -i -c 'mkdir -p /tmp
 run_test "zsh PATH deduplication" "zsh -c 'source ~/.zshrc; mkdir -p /tmp/test_path_zsh; original=\$(echo \$PATH | tr \":\" \"\n\" | wc -l); add_to_path \"/tmp/test_path_zsh\"; add_to_path \"/tmp/test_path_zsh\"; new=\$(echo \$PATH | tr \":\" \"\n\" | wc -l); [[ \$new -eq \$((original + 1)) ]]; rm -rf /tmp/test_path_zsh'"
 echo
 echo "=== Test Results ==="
-echo "✅ Passed: $passed_tests"
-echo "❌ Failed: $failed_tests"
+echo "Passed: $passed_tests"
+echo "Failed: $failed_tests"
 echo "Total: $total_tests"
 
 if [[ $failed_tests -eq 0 ]]; then
-    echo "🎉 All tests passed!"
+    echo "[OK] All tests passed!"
     exit 0
 else
-    echo "⚠️  Some tests failed. Please review the configuration."
+    echo "[WARN] Some tests failed. Please review the configuration."
     exit 1
 fi

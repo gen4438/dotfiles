@@ -1,29 +1,30 @@
 # Logging library for chezmoi scripts
-# Provides consistent logging output with icons and colors
+# Provides consistent logging output with plain-text labels
+# (ASCII labels only: emoji widths differ between tmux, mosh and terminals and corrupt the screen)
 
 # Log levels
 log_info() {
-    echo "ℹ️  $*"
+    echo "[INFO] $*"
 }
 
 log_success() {
-    echo "✅ $*"
+    echo "[OK] $*"
 }
 
 log_warning() {
-    echo "⚠️  $*"
+    echo "[WARN] $*"
 }
 
 log_error() {
-    echo "❌ $*" >&2
+    echo "[ERROR] $*" >&2
 }
 
 log_step() {
-    echo "📝 $*"
+    echo "[STEP] $*"
 }
 
 log_running() {
-    echo "🔄 $*"
+    echo "[RUN] $*"
 }
 
 # Check command existence
