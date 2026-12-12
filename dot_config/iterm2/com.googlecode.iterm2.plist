@@ -14,8 +14,6 @@
 	<true/>
 	<key>AITermAPI</key>
 	<integer>2</integer>
-	<key>AIVectorStore</key>
-	<integer>0</integer>
 	<key>AiMaxTokens</key>
 	<integer>1050000</integer>
 	<key>AiModel</key>
@@ -498,8 +496,6 @@
 			<string></string>
 		</dict>
 	</dict>
-	<key>HapticFeedbackForEsc</key>
-	<false/>
 	<key>HotkeyMigratedFromSingleToMulti</key>
 	<true/>
 	<key>New Bookmarks</key>
@@ -507,6 +503,8 @@
 		<dict>
 			<key>ASCII Anti Aliased</key>
 			<true/>
+			<key>Allow Title Setting</key>
+			<false/>
 			<key>Ambiguous Double Width</key>
 			<false/>
 			<key>Ansi 0 Color</key>
@@ -965,8 +963,6 @@ Make Text Normal Size</string>
 					<integer>1</integer>
 				</dict>
 			</dict>
-			<key>Left Option Key Changeable</key>
-			<true/>
 			<key>Link Color</key>
 			<dict>
 				<key>Alpha Component</key>
@@ -1062,58 +1058,13 @@ Make Text Normal Size</string>
 			<string>~</string>
 		</dict>
 	</array>
-	<key>PMPrintingExpandedStateForPrint2</key>
-	<false/>
-	<key>PointerActions</key>
-	<dict>
-		<key>Button,1,1,,</key>
-		<dict>
-			<key>Action</key>
-			<string>kContextMenuPointerAction</string>
-		</dict>
-		<key>Button,2,1,,</key>
-		<dict>
-			<key>Action</key>
-			<string>kPasteFromClipboardPointerAction</string>
-		</dict>
-		<key>Gesture,ThreeFingerSwipeDown,,</key>
-		<dict>
-			<key>Action</key>
-			<string>kPrevWindowPointerAction</string>
-		</dict>
-		<key>Gesture,ThreeFingerSwipeLeft,,</key>
-		<dict>
-			<key>Action</key>
-			<string>kPrevTabPointerAction</string>
-		</dict>
-		<key>Gesture,ThreeFingerSwipeRight,,</key>
-		<dict>
-			<key>Action</key>
-			<string>kNextTabPointerAction</string>
-		</dict>
-		<key>Gesture,ThreeFingerSwipeUp,,</key>
-		<dict>
-			<key>Action</key>
-			<string>kNextWindowPointerAction</string>
-		</dict>
-	</dict>
-	<key>Print In Black And White</key>
-	<true/>
 	<key>ShowFullScreenTabBar</key>
 	<false/>
 	<key>ShowSecureKeyboardEntryIndicator</key>
 	<false/>
-	<key>SoundForEsc</key>
-	<false/>
 	<key>TabStyleWithAutomaticOption</key>
 	<integer>6</integer>
-	<key>TabViewType</key>
-	<integer>0</integer>
 	<key>TrimWhitespaceOnCopy</key>
 	<false/>
-	<key>VisualIndicatorForEsc</key>
-	<false/>
-	<key>findMode_iTerm</key>
-	<integer>0</integer>
 </dict>
 </plist>
