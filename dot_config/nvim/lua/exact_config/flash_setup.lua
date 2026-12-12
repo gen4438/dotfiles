@@ -9,7 +9,9 @@ function M.opts()
         enabled = true, -- quick-scope 代替: f/F/t/T の強化
         -- `;` と `,` はプレフィックス (Picker / <leader>) として使うため除外
         -- (which-key のトリガー登録が flash の `;` マップでブロックされるのを防止)
-        keys = { "f", "F", "t", "T" },
+        -- 代わりに `;;` / `,,` で f/F/t/T を繰り返す。flash 経由の f は Vim 本体に
+        -- 検索文字が記録されず、素の `;` / `,` では繰り返せないため flash 側に割り当てる
+        keys = { "f", "F", "t", "T", [";"] = ";;", [","] = ",," },
       },
     },
   }

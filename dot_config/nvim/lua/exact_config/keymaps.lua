@@ -225,7 +225,17 @@ vim.keymap.set('x', 'gf', function()
 end, { desc = "Open file from visual selection (create if missing)" })
 
 -- Text selection and yanking
-vim.keymap.set('n', 'vaa', 'gg<S-v>G', { desc = "Select all" })
+-- vaa: 全選択。normal の 'vaa' にすると v が timeoutlen まで保留され、直後の `;` などで
+-- which-key が出なくなるため、visual の 'aa' として定義する。
+-- v 直後 (選択が 1 文字) 以外では mini.ai の引数 textobject として動作させる
+vim.keymap.set('x', 'aa', function()
+  local just_started = vim.fn.mode() == 'v'
+    and vim.fn.line('v') == vim.fn.line('.') and vim.fn.col('v') == vim.fn.col('.')
+  if just_started then
+    return '<Esc>gg<S-v>G'
+  end
+  return ('<Cmd>lua require("mini.ai").select_textobject("a", "a", { n_times = %d })<CR>'):format(vim.v.count1)
+end, { expr = true, desc = "Select all / around argument" })
 vim.keymap.set('n', 'yaa', 'mzggyG`z', { desc = "Yank all" })
 
 -- Visual mode improvements
