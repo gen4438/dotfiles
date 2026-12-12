@@ -76,7 +76,6 @@ This configuration includes multiple AI-powered tools:
 - **ChatGPT** (`lua/plugins/chatgpt.lua`) - Direct ChatGPT integration
 - **GitHub Copilot** (`lua/plugins/copilot.lua`) - AI pair programming
 - **CodeCompanion** (`lua/plugins/codecompanion.nvim.lua`) - AI coding assistant
-- **Parrot** (`lua/plugins/parrot.lua`) - Another AI integration option
 
 ### File Management
 
