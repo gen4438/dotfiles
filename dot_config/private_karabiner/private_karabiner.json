@@ -359,7 +359,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -383,7 +383,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -407,7 +407,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -431,7 +431,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -455,7 +455,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -479,7 +479,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -560,7 +560,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -587,7 +587,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -701,7 +701,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -725,7 +725,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -827,7 +827,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -846,7 +846,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -870,7 +870,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -899,7 +899,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -920,7 +920,7 @@
                                             "^com\\.apple\\.Terminal$",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1014,7 +1014,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1041,7 +1041,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1068,7 +1068,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1095,7 +1095,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1122,7 +1122,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1149,7 +1149,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1176,7 +1176,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1203,7 +1203,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_unless"
                                     }
@@ -1272,7 +1272,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1299,7 +1299,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1326,7 +1326,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1349,7 +1349,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1377,7 +1377,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1404,7 +1404,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1431,7 +1431,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1458,7 +1458,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1485,7 +1485,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1512,7 +1512,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1539,7 +1539,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }
@@ -1566,7 +1566,7 @@
                                             "^com\\.apple\\.Terminal",
                                             "^com\\.googlecode\\.iterm2",
                                             "^com\\.microsoft\\.VSCode",
-                                            "^com\\.google\\.antigravity"
+                                            "^com\\.google\\.antigravity-ide"
                                         ],
                                         "type": "frontmost_application_if"
                                     }

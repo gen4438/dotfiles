@@ -9,7 +9,7 @@ Windows/Linux 的な操作感を macOS で実現するための設定。
 - `com.apple.Terminal`
 - `com.googlecode.iterm2`
 - `com.microsoft.VSCode`
-- `com.google.antigravity`
+- `com.google.antigravity-ide` (Antigravity IDE のみ。分離後の `com.google.antigravity` は通常アプリ扱い)
 
 ---
 
@@ -215,7 +215,7 @@ Cmd/Ctrl swap だけで十分であり、矢印交換ルールは不要。
 | Ctrl+←/→   | Cmd+←/→    | 行頭/行末へ移動        |
 | Ctrl+↑/↓   | Cmd+↑/↓    | ファイル先頭/末尾      |
 
-#### ターミナル (Terminal/iTerm2/antigravity): Cmd+矢印 ↔ Ctrl+矢印
+#### ターミナル (Terminal/iTerm2/Antigravity IDE): Cmd+矢印 ↔ Ctrl+矢印
 
 ターミナルエミュレータでは swap 後の修飾子を再交換して正しい動作を実現する。
 (swap が Cmd→Ctrl にし、交換が Ctrl→Cmd に戻すことで、結果的にターミナルに Cmd+矢印が届く)
