@@ -3,8 +3,25 @@
 unbind-key -n C-b
 bind-key -n M-C-F11 break-pane
 
-bind-key -n C-F3 display-panes \; swap-pane -s :. -t :.- \; select-pane -t :.
-bind-key -n C-F4 display-panes \; swap-pane -s :. -t :.+ \; select-pane -t :.
+# tmux 3.8 以降の display-panes は、対象ペイン内にウィンドウ全体の縮小プレビューを
+# 描画するモードになり、ペイン操作のたびに画面がちらつく。
+# byobu の既定バインドから display-panes を除いたもので上書きする。
+# https://github.com/dustinkirkland/byobu/issues/184
+# TODO: byobu 7.25 で修正予定。全環境が 7.25 以降になったら、ここから S-Right までの
+#       上書きを削除する (下の C-F3 / C-F4 は独自の動作なので残す)。
+bind-key -n C-F2 split-window -h -c "#{pane_current_path}"
+bind-key -n S-F2 split-window -v -c "#{pane_current_path}"
+bind-key -n S-F3 select-pane -t :.-
+bind-key -n S-F4 select-pane -t :.+
+bind-key -n S-Up select-pane -U
+bind-key -n S-Down select-pane -D
+bind-key -n S-Left select-pane -L
+bind-key -n S-Right select-pane -R
+
+# 入れ替え後のフォーカス先を byobu の既定 (:.- / :.+) から変更している
+# (display-panes を付けないのは上記と同じ理由)
+bind-key -n C-F3 swap-pane -s :. -t :.- \; select-pane -t :.
+bind-key -n C-F4 swap-pane -s :. -t :.+ \; select-pane -t :.
 
 set -g prefix F12
 unbind-key -n C-a
