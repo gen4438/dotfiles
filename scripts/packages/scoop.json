@@ -2,6 +2,7 @@
   "apps": [
     "git",
     "lazygit",
+    "fend",
     "nodejs-lts",
     "python",
     "neovim",

@@ -60,17 +60,17 @@ vim.keymap.set('n', '<Esc><Esc>', ':nohlsearch<CR><Esc>', { desc = "Clear search
 -- })
 
 -- Calculator and number conversion utilities
-vim.keymap.set('n', '<space>=', ':.!bc -l<CR>', { desc = "Calculate math expression" })
-vim.keymap.set('x', '<space>=', ':B !bc -l<CR>', { desc = "Calculate selected expression" })
-
-vim.keymap.set('n', '<space>x', ':.!( read EQUATION ; echo "obase=16; ibase=16; ${EQUATION}" ) | bc -l<CR>', { desc = "Hex calculation" })
-vim.keymap.set('x', '<space>x', ':B !while read EQUATION ; do echo "obase=16; ibase=16; ${EQUATION}" | bc -l; done<CR>', { desc = "Hex calculation on selection" })
-
-vim.keymap.set('n', '<space>X', ':.!( read EQUATION ; echo "obase=16; ibase=10; ${EQUATION}" ) | bc -l<CR>', { desc = "Dec to hex conversion" })
-vim.keymap.set('x', '<space>X', ':B !while read EQUATION ; do echo "obase=16; ibase=10; ${EQUATION}" | bc -l; done<CR>', { desc = "Dec to hex on selection" })
-
-vim.keymap.set('n', '<space>D', ':.!( read EQUATION ; echo "obase=10; ibase=16; ${EQUATION}" ) | bc -l<CR>', { desc = "Hex to dec conversion" })
-vim.keymap.set('x', '<space>D', ':B !while read EQUATION ; do echo "obase=10; ibase=16; ${EQUATION}" | bc -l; done<CR>', { desc = "Hex to dec on selection" })
+-- 現在行 / 選択範囲 (v/V/矩形) の数式を計算結果に置き換える (fend を使用)
+for lhs, spec in pairs({
+  ['<space>='] = { 10, 10, "Calculate math expression" },
+  ['<space>x'] = { 16, 16, "Hex calculation" },
+  ['<space>X'] = { 10, 16, "Dec to hex conversion" },
+  ['<space>D'] = { 16, 10, "Hex to dec conversion" },
+}) do
+  vim.keymap.set({ 'n', 'x' }, lhs, function()
+    require('config.calc').replace(spec[1], spec[2])
+  end, { desc = spec[3] })
+end
 
 -- Japanese input mode helpers
 vim.keymap.set('n', 'い', 'i', { desc = "Insert mode (Japanese い → i)" })
