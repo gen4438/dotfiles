@@ -116,6 +116,28 @@ return {
       -- カーソル行でもレンダリングを維持する
       anti_conceal = { enabled = false },
     },
+    config = function(_, opts)
+      require('render-markdown').setup(opts)
+
+      -- 幅が足りず折り返し描画になった表の行は、カーソルが乗ると anti_conceal=false でも
+      -- 強制的に生テキストへ戻され、その行だけ表が崩れる (プラグイン側に設定項目なし)。
+      -- anti_conceal 無効時は描画を維持するよう内部関数を上書きする。
+      -- 内部 API なので、構造が変わっていたら何もしない。
+      local ok, ui = pcall(require, 'render-markdown.core.ui')
+      local updater = ok and ui.updater
+      if not (updater and updater.hide) then
+        return
+      end
+      local env = require('render-markdown.lib.env')
+      local hide = updater.hide
+      updater.hide = function(self, extmark, range)
+        local mark = extmark:get()
+        if mark.replace and not self.config.anti_conceal.enabled then
+          return not env.mode.is(self.mode, env.mode.join(self.config.render_modes, mark.modes))
+        end
+        return hide(self, extmark, range)
+      end
+    end,
     keys = {
       { '<Space>mr', '<cmd>RenderMarkdown toggle<CR>', mode = 'n', desc = 'Toggle render-markdown' },
     },
