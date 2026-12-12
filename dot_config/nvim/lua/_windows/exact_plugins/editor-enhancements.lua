@@ -48,18 +48,6 @@ return {
       { 'g#', '<Plug>(asterisk-gz#)', mode = { "n", "x" }, desc = "Search backward partial" },
     }
   },
-  -- Search count display
-  {
-    'osyo-manga/vim-anzu',
-    lazy = true,
-    keys = {
-      { "n", "<Plug>(anzu-n-with-echo)", desc = "Next search result" },
-      { "N", "<Plug>(anzu-N-with-echo)", desc = "Previous search result" },
-    },
-    config = function()
-      vim.o.statusline = '%{anzu#search_status()}'
-    end
-  },
 
   -- session management
   {
