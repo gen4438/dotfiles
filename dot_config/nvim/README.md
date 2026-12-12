@@ -107,7 +107,7 @@ This configuration includes multiple AI-powered tools:
 - `あ` → `a` (append mode)
 
 **Utility**:
-- `<space>=` - Calculate math expression on current line / selection (requires [fend](https://github.com/printfn/fend), installed by chezmoi)
+- `<space>=` - Calculate current line / `V` lines as `expr = result` (re-run to update), or replace a `v` / block selection with the result (requires [fend](https://github.com/printfn/fend), installed by chezmoi)
 - `<space>x/X/D` - Hex calculation / dec to hex / hex to dec
 - `yn/yp/yr/yd` - Copy filename/path/relative path/directory
 

@@ -60,15 +60,16 @@ vim.keymap.set('n', '<Esc><Esc>', ':nohlsearch<CR><Esc>', { desc = "Clear search
 -- })
 
 -- Calculator and number conversion utilities
--- 現在行 / 選択範囲 (v/V/矩形) の数式を計算結果に置き換える (fend を使用)
+-- 現在行 / 選択範囲 (v/V/矩形) の数式を計算する (fend を使用)
+-- <space>= は行単位なら "10*9 = 90" の形で式を残し、再実行で結果を更新する。他は結果に置き換える
 for lhs, spec in pairs({
-  ['<space>='] = { 10, 10, "Calculate math expression" },
+  ['<space>='] = { 10, 10, "Calculate math expression", true },
   ['<space>x'] = { 16, 16, "Hex calculation" },
   ['<space>X'] = { 10, 16, "Dec to hex conversion" },
   ['<space>D'] = { 16, 10, "Hex to dec conversion" },
 }) do
   vim.keymap.set({ 'n', 'x' }, lhs, function()
-    require('config.calc').replace(spec[1], spec[2])
+    require('config.calc').run(spec[1], spec[2], spec[4])
   end, { desc = spec[3] })
 end
 

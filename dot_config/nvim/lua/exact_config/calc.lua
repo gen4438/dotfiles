@@ -1,4 +1,4 @@
--- バッファ上の数式を fend (https://github.com/printfn/fend) で計算して結果に置き換える
+-- バッファ上の数式を fend (https://github.com/printfn/fend) で計算する
 --
 -- fend は .chezmoiexternal.toml.tmpl で ~/.local/bin に入る。
 -- シェルを通さず直接起動するので、Windows でも 'shell' の設定に左右されない。
@@ -107,10 +107,25 @@ local function target_ranges()
   return ranges
 end
 
---- 現在行、または選択範囲の各行を計算結果に置き換える
+--- "式 = 結果" を式と区切りに分ける。結果がまだなければ区切りは " = "
+---@return string expr
+---@return string separator
+local function split_result(body)
+  local expr, separator, result = body:match("^(.-)(%s*=%s*)([^=]*)$")
+  if not expr then
+    return body, " = "
+  end
+  return expr, result == "" and " = " or separator
+end
+
+--- 現在行、または選択範囲の各行を計算する
 ---@param ibase 10|16
 ---@param obase 10|16
-function M.replace(ibase, obase)
+---@param keep_expr? boolean 行単位 (ノーマル / V) では式を残して "式 = 結果" にし、
+---  すでに結果があれば更新する。v / 矩形は行の一部なので常に結果へ置き換える
+function M.run(ibase, obase, keep_expr)
+  local mode = vim.fn.mode()
+  keep_expr = keep_expr and mode ~= "v" and mode ~= "\22"
   local edits = {}
   for _, range in ipairs(target_ranges()) do
     local row, first, last = unpack(range)
@@ -118,13 +133,17 @@ function M.replace(ibase, obase)
     -- 前後の空白 (インデントなど) は残す。空行は飛ばす
     local indent, body = text:match("^(%s*)(.-)%s*$")
     if body ~= "" then
-      local result, err = M.calc(body, ibase, obase)
+      local expr, separator = body, ""
+      if keep_expr then
+        expr, separator = split_result(body)
+      end
+      local result, err = M.calc(expr, ibase, obase)
       if not result then
         vim.notify(("計算エラー (%d 行目): %s"):format(row + 1, err), vim.log.levels.ERROR)
         return
       end
       first = first + #indent
-      edits[#edits + 1] = { row, first, first + #body, result }
+      edits[#edits + 1] = { row, first, first + #body, keep_expr and expr .. separator .. result or result }
     end
   end
   for _, edit in ipairs(edits) do
