@@ -81,6 +81,10 @@ tempDir = "{{ .chezmoi.homeDir }}/tmp"
 scriptTempDir = "{{ .chezmoi.homeDir }}/tmp"
 {{- end }}
 
+# 進捗表示を無効化する。chezmoi v2.75.0 では HTTP キャッシュの再検証 (304) 時に進捗表示が終了せず、
+# 端末が raw モードのまま残って、以降のスクリプト出力が階段状に崩れる
+progress = false
+
 encryption = "age"
 [age]
 {{- if $age_identity }}
