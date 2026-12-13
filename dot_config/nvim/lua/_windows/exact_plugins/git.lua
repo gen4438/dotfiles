@@ -1,4 +1,4 @@
--- Git 関連 (vim-fugitive と snacks.nvim を共存。ブラウザ表示は Snacks.gitbrowse を使用)
+-- Git 関連 (vim-fugitive と snacks.nvim を共存。URL のヤンクは Snacks.gitbrowse を使用)
 return {
   -- Git操作
   {

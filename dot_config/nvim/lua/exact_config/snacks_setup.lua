@@ -151,7 +151,26 @@ function M.keys()
     { "<leader>glh", function() Snacks.lazygit.log_file() end, desc = "Lazygit current file history" },
     { "<leader>glg", function() Snacks.picker.git_log_line() end, desc = "Git log (current line)" },
     { "<leader>gb", function() Snacks.git.blame_line() end, desc = "Git blame line" },
-    { "<leader>go", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git browser" },
+    -- ブラウザは開かず URL のヤンクのみ行う (行番号はビジュアルモードのときだけ付ける)
+    {
+      "<leader>go",
+      function()
+        local visual = vim.fn.mode():find("[vV\22]") ~= nil
+        Snacks.gitbrowse({
+          notify = false,
+          open = function(url)
+            if not visual then
+              url = url:gsub("#[Ll][%w-]*$", "")
+            end
+            vim.fn.setreg("+", url)
+            vim.fn.setreg('"', url)
+            Snacks.notify("Yanked " .. url, { title = "Git Browse" })
+          end,
+        })
+      end,
+      mode = { "n", "v" },
+      desc = "Yank Git URL",
+    },
 
     -- =========================================================================
     -- LSP Pickers (既存 ;l* 体系を維持)
