@@ -55,17 +55,18 @@ if (Test-Command nvim) {
         Log-Warning "Failed to update Lazy.nvim plugins: $_"
     }
 
-    # Update Mason LSP servers
-    Log-Info "Updating Mason LSP servers..."
+    # Update Mason registry and upgrade installed packages
+    # (:MasonUpdate only refreshes the registry, so use config.mason_upgrade)
+    Log-Info "Upgrading Mason packages..."
     try {
-        nvim --headless "+MasonUpdate" +qa 2>$null
+        nvim --headless "+lua require('config.mason_upgrade').headless()" 2>$null
         if ($LASTEXITCODE -eq 0) {
-            Log-Success "Mason LSP servers updated"
+            Log-Success "Mason packages upgraded"
         } else {
-            Log-Warning "Failed to update Mason LSP servers"
+            Log-Warning "Failed to upgrade some Mason packages"
         }
     } catch {
-        Log-Warning "Failed to update Mason LSP servers: $_"
+        Log-Warning "Failed to upgrade Mason packages: $_"
     }
 
     # Update coc.nvim extensions

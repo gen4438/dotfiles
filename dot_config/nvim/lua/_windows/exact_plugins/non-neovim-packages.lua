@@ -16,6 +16,8 @@ return {
     },
     config = function(_, opts)
       require("mason").setup(opts)
+      -- :MasonUpgradeAll を定義 (chezmoi apply 時の一括更新にも使用)
+      require("config.mason_upgrade")
       -- ensure_installed のパッケージを自動インストール
       local registry = require("mason-registry")
       for _, name in ipairs(opts.ensure_installed or {}) do
