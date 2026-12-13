@@ -3,35 +3,36 @@
 
 return {
   -- テキスト編集を向上させるプラグイン
-  -- emmet
+  -- VSCode ネイティブマルチカーソル連携 (vim-visual-multi の軽量代替)
   {
-    'mattn/emmet-vim',
-    lazy = true,
+    "vscode-neovim/vscode-multi-cursor.nvim",
+    event = "VeryLazy",
+    cond = not not vim.g.vscode,
+    opts = {
+      default_mappings = true,
+      no_selection = false,
+    },
     keys = {
-      { "<C-y><C-y>", "<plug>(emmet-expand-abbr)", mode = "i", desc = "Expand Abbreviation" },
-    }
-  },
-
-  -- マルチカーソル
-  {
-    'mg979/vim-visual-multi',
-    branch = 'master',
-    lazy = true,
-    event = 'BufEnter',
-    init = function()
-      vim.g.VM_mouse_mappings = 1
-      -- vim.g.VM_default_mappings = 0
-      -- vim.g.VM_maps = {
-      -- ["Visual Cursors"] = "ga",
-      -- ["Find Under"] = "<leader>n",
-      -- ['Find Under'] = '\\*',
-      -- ['Find Subword Under'] = '\\*',
-      -- ['Toggle Mappings'] = '<Space>'
-      -- }
-
-      -- 追加
-      vim.api.nvim_set_keymap('x', 'ga', '<Plug>(VM-Visual-Cursors)', { noremap = true, silent = true })
-    end,
+      -- <C-n>: カーソル下/選択中の単語の次の一致にマルチカーソル追加 (Insert の <C-n> 補完移動は保護)
+      {
+        "<C-n>",
+        function()
+          require("vscode-multi-cursor").addSelectionToNextFindMatch()
+        end,
+        mode = { "n", "x" },
+        desc = "Multi-cursor: Add next match",
+      },
+      -- ga (Visual): 選択範囲の各行にマルチカーソル作成 (旧 vim-visual-multi の ga 再現)
+      {
+        "ga",
+        function()
+          return require("vscode-multi-cursor").create_cursor()
+        end,
+        mode = "x",
+        expr = true,
+        desc = "Multi-cursor: Create cursors on selection",
+      },
+    },
   },
 
   -- Surround text with characters
@@ -156,29 +157,9 @@ return {
   -- visual modeの範囲選択を簡単に
   {
     'terryma/vim-expand-region',
-    event = "BufEnter",
     keys = {
       { "v", "<Plug>(expand_region_expand)", mode = "x", desc = "Expand region" },
     },
-  },
-
-  -- 行末空白の表示
-  {
-    'bronson/vim-trailing-whitespace',
-    event = 'BufEnter',
-    init = function()
-      vim.g.extra_whitespace_ignored_filetypes = nil
-    end,
-  },
-
-  -- 指定ワードをハイライト
-  {
-    't9md/vim-quickhl',
-    lazy = true,
-    keys = {
-      { "<space>m", "<Plug>(quickhl-manual-this)",  mode = { "n", "x" }, desc = "Highlight word/selection" },
-      { "<space>M", "<Plug>(quickhl-manual-reset)", mode = { "n", "x" }, desc = "Clear all highlights" },
-    }
   },
 
   -- テキスト整列

@@ -6,6 +6,12 @@
   // 挿入モード用キー: j, o, r, u
   // -- Normal Mode Keys --
   {
+    "args": "<C-n>",
+    "command": "vscode-neovim.send",
+    "key": "ctrl+n",
+    "when": "editorTextFocus && neovim.init && (neovim.mode == 'normal' || neovim.mode == 'visual')"
+  },
+  {
     "args": "<C-a>",
     "command": "vscode-neovim.send",
     "key": "ctrl+a",
