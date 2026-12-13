@@ -8,6 +8,8 @@ return {
       ensure_installed = {
         -- TOML LSP (lsp_setup.lua で tombi を有効化)
         "tombi",
+        -- 整形 (format_setup.lua)
+        "prettier",
         -- PowerShell LSP (lsp_setup.lua で powershell_es を有効化)
         "powershell-editor-services",
       },

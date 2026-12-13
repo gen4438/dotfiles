@@ -43,6 +43,15 @@ return {
     end,
   },
 
+  -- 括弧・クォートの自動補完 (coc-pairs の代替)
+  {
+    'windwp/nvim-autopairs',
+    event = 'InsertEnter',
+    opts = {
+      disable_filetype = { 'snacks_picker_input', 'snacks_input' },
+    },
+  },
+
   -- コメント操作
   {
     'numToStr/Comment.nvim',

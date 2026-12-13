@@ -17,6 +17,12 @@ return {
             "jsonls",
             "yamlls",
             "emmet_language_server",
+            -- Markdown: rumdl = lint + 整形 (coc-markdownlint / coc-prettier の代替)、marksman = 見出し・リンクの補完とジャンプ
+            "rumdl",
+            "marksman",
+            "glsl_analyzer",
+            -- gopls の導入には go が必要
+            vim.fn.executable("go") == 1 and "gopls" or nil,
           },
           automatic_enable = true,
         },
@@ -25,6 +31,15 @@ return {
     },
     config = function()
       require("config.lsp_setup").setup()
+    end,
+  },
+  -- 整形 (coc-prettier の代替。キーは lsp_setup.lua で設定)
+  {
+    "stevearc/conform.nvim",
+    lazy = true,
+    cmd = "ConformInfo",
+    opts = function()
+      return require("config.format_setup").opts()
     end,
   },
 }

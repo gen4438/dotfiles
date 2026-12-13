@@ -61,6 +61,47 @@ function M.setup()
     },
   })
 
+  -- rumdl (Markdown の lint + 整形)
+  -- 旧 coc-settings.json の markdownlint.config と同じく行長と素の URL は許容する
+  vim.lsp.config("rumdl", {
+    init_options = {
+      disableRules = { "MD013", "MD034" },
+    },
+  })
+
+  -- Python: import 整理と整形・lint は ruff、型チェックと hover は pyright に任せる
+  vim.lsp.config("pyright", {
+    settings = {
+      pyright = { disableOrganizeImports = true },
+    },
+  })
+  vim.lsp.config("ruff", {
+    on_attach = function(client)
+      client.server_capabilities.hoverProvider = false
+    end,
+  })
+
+  -- Go / Rust (旧 coc-settings.json の設定を踏襲)
+  vim.lsp.config("gopls", {
+    settings = {
+      gopls = { staticcheck = true },
+    },
+  })
+  vim.lsp.config("rust_analyzer", {
+    settings = {
+      ["rust-analyzer"] = {
+        check = { command = "clippy" },
+      },
+    },
+  })
+
+  -- mason を使わず PATH 上のものを利用するサーバー (未インストールの環境では有効化しない)
+  for _, server in ipairs({ "ruff", "clangd" }) do
+    if vim.fn.executable(server) == 1 then
+      vim.lsp.enable(server)
+    end
+  end
+
   -- tombi (TOML LSP: mason でインストールしたものを使用)
   local mason_tombi = vim.fs.joinpath(
     vim.fn.stdpath("data"),
@@ -105,10 +146,31 @@ function M.setup()
     desc = "Apply custom LSP reference highlight colors",
   })
 
-  -- :Format コマンド (旧 coc.lua 互換)
-  vim.api.nvim_create_user_command("Format", function()
-    vim.lsp.buf.format({ async = true })
-  end, { desc = "Format current buffer via LSP" })
+  -- フォーマット (旧 coc.lua 互換)。LSP のないバッファでも prettier を使えるようグローバルに設定する
+  local format = require("config.format_setup").format
+  vim.api.nvim_create_user_command("Format", format, { desc = "Format current buffer" })
+  vim.keymap.set({ "n", "x" }, "<localleader>f", format, { desc = "Format buffer/selection" })
+  vim.keymap.set({ "n", "x" }, "<C-p>", format, { desc = "Format buffer/selection" })
+
+  -- :OR コマンド (import 整理。旧 coc.lua 互換)
+  vim.api.nvim_create_user_command("OR", function()
+    vim.lsp.buf.code_action({
+      context = { only = { "source.organizeImports" }, diagnostics = {} },
+      apply = true,
+    })
+  end, { desc = "Organize imports via LSP" })
+
+  -- 選択範囲を構文単位で拡張 (旧 coc-range-select)。パーサーがなければ LSP を使う
+  vim.keymap.set({ "n", "x" }, "<C-s>", function()
+    if vim.fn.mode() == "n" then
+      vim.cmd("normal! v")
+    end
+    if vim.treesitter.select and vim.treesitter.get_parser(nil, nil, { error = false }) then
+      vim.treesitter.select("parent", vim.v.count1)
+    else
+      vim.lsp.buf.selection_range(vim.v.count1)
+    end
+  end, { desc = "Expand selection" })
 
   -- LspAttach 時のバッファローカルキーマップ＆ハイライト
   vim.api.nvim_create_autocmd("LspAttach", {
@@ -142,16 +204,16 @@ function M.setup()
       map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
       map({ "n", "x" }, "<leader>a", vim.lsp.buf.code_action, "Code action")
       map("n", "<leader>ac", vim.lsp.buf.code_action, "Code action (cursor)")
+      map("n", "<leader>as", function()
+        vim.lsp.buf.code_action({ context = { only = { "source" }, diagnostics = {} } })
+      end, "Code action (source)")
+      local function refactor()
+        vim.lsp.buf.code_action({ context = { only = { "refactor" }, diagnostics = {} } })
+      end
+      map("n", "<leader>rf", refactor, "Refactor")
+      map({ "n", "x" }, "<leader>rr", refactor, "Refactor")
       map("n", "<leader>qf", vim.lsp.buf.code_action, "Quick fix")
       map("n", "<leader>cl", vim.lsp.codelens.run, "Code lens action")
-
-      -- フォーマット (旧 coc.lua 互換)
-      map({ "n", "x" }, "<localleader>f", function()
-        vim.lsp.buf.format({ async = true })
-      end, "Format buffer/selection")
-      map({ "n", "x" }, "<C-p>", function()
-        vim.lsp.buf.format({ async = true })
-      end, "Format buffer/selection")
 
       -- 一覧系 (旧 CocList 互換)
       map("n", "<localleader>a", function() Snacks.picker.diagnostics() end, "Show diagnostics")

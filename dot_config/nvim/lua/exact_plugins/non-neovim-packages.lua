@@ -8,6 +8,9 @@ return {
       ensure_installed = {
         -- TOML LSP (lsp_setup.lua で tombi を有効化)
         "tombi",
+        -- 整形 (format_setup.lua) と型チェック (lsp.lua の nvim-lint)
+        "prettier",
+        "mypy",
       },
     },
     config = function(_, opts)
