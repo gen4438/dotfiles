@@ -93,6 +93,8 @@ encryption = "age"
     recipient = {{ $age_recipient | quote }}
 
 [diff]
+    # $PAGER (less など) を経由すると nvim の標準出力がパイプになり描画が崩れるため、ページャーを無効化する
+    pager = ""
     command = "nvim"
     args = ["-d", "{{ "{{ .Destination }}" }}", "{{ "{{ .Target }}" }}"]
 
