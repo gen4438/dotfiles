@@ -202,7 +202,7 @@ function M.setup()
 
       -- リネーム・コードアクション・コードレンズ
       map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
-      map({ "n", "x" }, "<leader>a", vim.lsp.buf.code_action, "Code action")
+      map({ "n", "x" }, "<leader>aa", vim.lsp.buf.code_action, "Code action")
       map("n", "<leader>ac", vim.lsp.buf.code_action, "Code action (cursor)")
       map("n", "<leader>as", function()
         vim.lsp.buf.code_action({ context = { only = { "source" }, diagnostics = {} } })
