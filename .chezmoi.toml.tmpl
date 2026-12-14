@@ -92,6 +92,10 @@ encryption = "age"
 {{- end }}
     recipient = {{ $age_recipient | quote }}
 
+[diff]
+    command = "nvim"
+    args = ["-d", "{{ "{{ .Destination }}" }}", "{{ "{{ .Target }}" }}"]
+
 [data.git]
     name = {{ $name | quote }}
     email = {{ $email | quote }}
