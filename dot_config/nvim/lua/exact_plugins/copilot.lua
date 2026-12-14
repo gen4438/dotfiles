@@ -1,37 +1,6 @@
--- GitHub Copilot の認証情報（認証ファイルまたは環境変数）の有無を判定する。
--- ライセンスのない環境で自動起動・ライセンス確認プロンプトが出るのを防ぐため、
--- 認証がない場合は InsertEnter での自動起動と copilot_ls の有効化をスキップする。
--- 初回に利用したい場合は `:Copilot auth` を実行すると手動ロード＆認証でき、次回から自動起動する。
-local function has_copilot_auth()
-  if (vim.env.GITHUB_COPILOT_TOKEN and vim.env.GITHUB_COPILOT_TOKEN ~= "")
-      or (vim.env.GH_COPILOT_TOKEN and vim.env.GH_COPILOT_TOKEN ~= "") then
-    return true
-  end
-
-  local paths = {}
-  if vim.fn.has("win32") == 1 then
-    local localappdata = vim.env.LOCALAPPDATA
-    if localappdata and localappdata ~= "" then
-      table.insert(paths, localappdata .. "\\github-copilot\\apps.json")
-      table.insert(paths, localappdata .. "\\github-copilot\\hosts.json")
-    end
-  end
-
-  local xdg_config = (vim.env.XDG_CONFIG_HOME and vim.env.XDG_CONFIG_HOME ~= "")
-      and vim.env.XDG_CONFIG_HOME
-      or vim.fn.expand("~/.config")
-  table.insert(paths, xdg_config .. "/github-copilot/apps.json")
-  table.insert(paths, xdg_config .. "/github-copilot/hosts.json")
-
-  for _, path in ipairs(paths) do
-    if vim.fn.filereadable(path) == 1 then
-      return true
-    end
-  end
-  return false
-end
-
-local copilot_authed = has_copilot_auth()
+-- Copilot を使える環境 (サインイン済みで契約が有効) でのみ自動起動する。判定は copilot_env.lua を参照。
+-- 使い始めるときは `:Copilot auth` でサインインすれば、次回起動時に判定されて自動で有効になる。
+local copilot_env = require("config.copilot_env")
 
 return {
   -- Copilot LSP: NES (Next Edit Suggestion) 機能（無効化）
@@ -101,11 +70,12 @@ return {
     'zbirenbaum/copilot.lua',
     lazy = true,
     enabled = true,
-    -- 未認証環境でも `:Copilot auth` で手動起動できるように cmd を常に登録し、
-    -- InsertEnter での自動起動は認証済み環境のみに限定する
+    -- cmd は常に登録し、InsertEnter での自動起動は Copilot を使える環境に限定する
     cmd = "Copilot",
-    event = copilot_authed and "InsertEnter" or nil,
+    event = copilot_env.enabled and "InsertEnter" or nil,
+    init = copilot_env.setup,
     config = function()
+      copilot_env.on_load()
       local ok_proxy, proxy = pcall(require, "config.proxy")
       if ok_proxy and proxy.url then
         vim.g.copilot_proxy = proxy.url
@@ -183,6 +153,8 @@ return {
         end,
         -- v3 以降はネイティブバイナリ (server.type = "binary") がデフォルト。
         -- musl Linux 等で Node.js モードを使う場合のみ server = { type = "nodejs" } を指定する。
+        -- mason で入れた language server を使う (なければ copilot.lua が自動で取得する)
+        server = { custom_server_filepath = copilot_env.server_path() },
         server_opts_overrides = {}
       })
 

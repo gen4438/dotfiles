@@ -31,7 +31,9 @@ return {
             -- gopls の導入には go が必要
             vim.fn.executable("go") == 1 and "gopls" or nil,
           },
-          automatic_enable = true,
+          -- copilot-language-server は copilot.lua が起動する (copilot_env.lua 参照)。
+          -- ここでも有効化すると二重に起動し、使わない環境でもファイルを開くだけで起動するため除外する
+          automatic_enable = { exclude = { "copilot" } },
         },
       },
       "saghen/blink.cmp",

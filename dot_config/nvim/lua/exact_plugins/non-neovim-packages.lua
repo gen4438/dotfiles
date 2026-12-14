@@ -11,6 +11,8 @@ return {
         -- 整形 (format_setup.lua) と型チェック (lsp.lua の nvim-lint)
         "prettier",
         "mypy",
+        -- Copilot の認証情報がある環境のみ (使えるかどうかの判定と copilot.lua で使用)
+        require("config.copilot_env").has_credentials() and "copilot-language-server" or nil,
       },
     },
     config = function(_, opts)

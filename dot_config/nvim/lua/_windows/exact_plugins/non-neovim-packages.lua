@@ -12,6 +12,8 @@ return {
         "prettier",
         -- PowerShell LSP (lsp_setup.lua で powershell_es を有効化)
         "powershell-editor-services",
+        -- Copilot の認証情報がある環境のみ (使えるかどうかの判定と copilot.lua で使用)
+        require("config.copilot_env").has_credentials() and "copilot-language-server" or nil,
       },
     },
     config = function(_, opts)
