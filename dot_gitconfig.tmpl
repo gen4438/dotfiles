@@ -29,13 +29,16 @@
 [init]
 	defaultBranch = main
 
-{{ if get . "proxy_ca_bundle" -}}
+{{ if and (eq .chezmoi.os "windows") (or (get . "proxy_url") (get . "proxy_ca_bundle")) -}}
+# Proxy environment on Windows: use Windows certificate store via Schannel
+[http]
+	sslBackend = schannel
+	# Avoid revocation check failures on TLS-inspecting proxy CAs
+	schannelCheckRevoke = false
+
+{{ else if get . "proxy_ca_bundle" -}}
 # TLS-inspecting proxy: use the CA bundle (data.proxy_ca_bundle)
 [http]
-{{- if eq .chezmoi.os "windows" }}
-	# schannel fails revocation checks on the proxy CA, so use OpenSSL
-	sslBackend = openssl
-{{- end }}
 	# git は値の \ をエスケープとして解釈するため / に正規化してクォートする
 	# (古い init で保存された %USERPROFILE%\... / C:\... 形式の値にも対応)
 	sslCAInfo = "{{ .proxy_ca_bundle | replace "%USERPROFILE%" "~" | replace "\\" "/" | replace "\"" "" }}"
