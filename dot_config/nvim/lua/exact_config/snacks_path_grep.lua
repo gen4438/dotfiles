@@ -20,13 +20,43 @@ local function make_title(st, mode)
   return "Grep" .. note
 end
 
--- "pattern -- glob1 glob2" を pattern と glob 配列に分割
-local function split_glob(query)
-  local pattern, globs = query:match("^(.-)%s%-%-%s(.*)$")
-  if not pattern then
+-- 直後に値を取る rg のオプション ("-g *.lua" の "*.lua" を単独の glob と区別するため)
+local RG_VALUE_FLAGS = {}
+for _, flag in ipairs({
+  "-g", "--glob", "--iglob", "-t", "--type", "-T", "--type-not", "-d", "--max-depth",
+  "-m", "--max-count", "-E", "--encoding", "-j", "--threads", "--max-filesize",
+}) do
+  RG_VALUE_FLAGS[flag] = true
+end
+
+-- "pattern -- *.lua !test/* -t lua" を pattern と rg の引数に分割
+-- "-" で始まらない語は glob とみなし、それ以外は rg のオプションとしてそのまま渡す
+local function split_query(query)
+  if not query:find("%s%-%-%s") then
     return query, {}
   end
-  return pattern, vim.split(vim.trim(globs), "%s+", { trimempty = true })
+  local pattern, tokens = Snacks.picker.util.parse(query)
+  local args, is_value = {}, false
+  for _, token in ipairs(tokens) do
+    if is_value or token:sub(1, 1) == "-" then
+      table.insert(args, token)
+    elseif token ~= "" then
+      table.insert(args, "--iglob=" .. token)
+    end
+    is_value = not is_value and RG_VALUE_FLAGS[token] == true
+  end
+  return pattern, args
+end
+
+-- grep の finder。snacks は " -- " の後ろを rg の引数としてしか扱わないので、glob を引数に直して渡す
+function M.grep_finder(opts, ctx)
+  local pattern, args = split_query(ctx.filter.search)
+  if #args > 0 then
+    ctx = ctx:clone(opts)
+    ctx.filter = ctx.filter:clone()
+    ctx.filter.search = pattern .. " -- " .. table.concat(args, " ")
+  end
+  return require("snacks.picker.source.grep").grep(opts, ctx)
 end
 
 -- ファイルモードを開く
@@ -46,11 +76,9 @@ function M.files(opts, st)
     return
   end
 
-  local pattern, globs = split_glob(st.grep_query)
+  local pattern, extra_args = split_query(st.grep_query)
   local args = { "--files-with-matches", "--color=never", "--smart-case" }
-  for _, g in ipairs(globs) do
-    table.insert(args, "--iglob=" .. g)
-  end
+  vim.list_extend(args, extra_args)
   table.insert(args, "-e")
   table.insert(args, pattern)
 

@@ -108,6 +108,80 @@ function M.toggle_all(picker)
   end, picker:items()))
 end
 
+-- 入力中のパス断片を「実在するディレクトリ部分 (入力どおりの表記)」と「残りの検索語」に分ける
+-- 例: "src/fo" → "src/", "fo" / "~/.config/nv" → "~/.config/", "nv" / "fo" → "", "fo"
+local function split_path_prefix(word, cwd)
+  if word == "~" or word == "." or word == ".." then
+    word = word .. "/"
+  end
+  local prefix = word:match("^.*/") or ""
+  while prefix ~= "" do
+    local dir = vim.fs.normalize(prefix) -- ~ と環境変数を展開する
+    if not (dir:match("^/") or dir:match("^%a:")) then
+      dir = vim.fs.normalize(cwd .. "/" .. dir)
+    end
+    if vim.fn.isdirectory(dir) == 1 then
+      return prefix, word:sub(#prefix + 1), dir
+    end
+    prefix = prefix:sub(1, -2):match("^.*/") or ""
+  end
+  return "", word, cwd
+end
+
+-- dir 直下に name で始まるエントリがあるか
+local function has_entry(dir, name)
+  local ignorecase = vim.o.fileignorecase
+  name = ignorecase and name:lower() or name
+  for entry in vim.fs.dir(dir) do
+    entry = ignorecase and entry:lower() or entry
+    if vim.startswith(entry, name) then
+      return true
+    end
+  end
+  return false
+end
+
+-- カーソル直前の入力からパス補完の対象を求める
+local function path_at_cursor(before_cursor, cwd)
+  local function parse(word)
+    local prefix, query, dir = split_path_prefix(word, cwd)
+    return { word = word, prefix = prefix, query = query, dir = dir }
+  end
+
+  -- "~/documents/hoge fu" のように空白を含むパスは、どこからがパスか文字だけでは決められない。
+  -- 長い範囲から順に試し、実在するパスの途中になっているものだけを採用する
+  local start = 1
+  while start do
+    local word = before_cursor:sub(start)
+    if word:find("^%S.*%s") then
+      local target = parse(word)
+      local prefix, query = target.prefix, target.query
+      local is_path
+      if query:find("/", 1, true) then
+        is_path = false -- 途中のディレクトリが存在しない
+      elseif query:find("%s") then
+        is_path = (prefix ~= "" or not query:find("%s$")) and has_entry(target.dir, query)
+      else
+        is_path = true -- 空白はディレクトリ名の側にあり、そのディレクトリは実在する
+      end
+      if is_path then
+        return target
+      end
+    end
+    local delimiter = before_cursor:find("[%s\"'`%(%[{<=,:;]", start)
+    start = delimiter and delimiter + 1
+  end
+
+  local word = before_cursor:match("[^%s\"'`]*$")
+  local target = parse(word)
+  if target.prefix == "" then
+    -- "foo(src/fo" や "key=src/fo" のように記号に続く場合は、記号の後ろだけを対象にする
+    word = word:match("[^%(%[{<=,:;]*$")
+    target = parse(word)
+  end
+  return target
+end
+
 -- <C-o><C-p>: Insert / Visual モードから複数ファイルパスを選択してカーソル位置へ挿入
 function M.insert_file_paths()
   local mode = vim.fn.mode()
@@ -116,7 +190,9 @@ function M.insert_file_paths()
   local cur_win = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(cur_win)
   local line = vim.api.nvim_buf_get_lines(cur_buf, cursor[1] - 1, cursor[1], false)[1] or ""
-  local cwd = vim.fn.getcwd()
+  local before_cursor, after_cursor = line:sub(1, cursor[2]), line:sub(cursor[2] + 1)
+  local target = path_at_cursor(before_cursor, vim.fn.getcwd())
+  local cwd = target.dir
 
   local function return_to_insert(at_eol)
     if was_insert then
@@ -126,13 +202,34 @@ function M.insert_file_paths()
     end
   end
 
+  -- 何も挿入しなかったとき、元のカーソル位置で入力を再開する
+  local function resume_insert()
+    if not was_insert then
+      return
+    end
+    vim.schedule(function()
+      -- quickfix へ送るなど、別のウィンドウへ移った場合は何もしない
+      if vim.api.nvim_get_current_win() ~= cur_win or vim.api.nvim_win_get_buf(cur_win) ~= cur_buf then
+        return
+      end
+      vim.api.nvim_win_set_cursor(cur_win, cursor)
+      vim.cmd(cursor[2] >= #line and "startinsert!" or "startinsert")
+    end)
+  end
+
   if was_insert then
     vim.cmd("stopinsert")
   end
 
+  local has_fd = vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1
+  local confirmed = false
+
   vim.schedule(function()
     Snacks.picker.files({
       cwd = cwd,
+      pattern = target.query,
+      args = has_fd and { "--type", "d" } or nil, -- ディレクトリも候補に含める
+      hidden = target.query:find("^%.") ~= nil, -- "." から入力したときは隠しファイルも出す
       title = "パス挿入 (TAB: 複数選択, Ctrl-G: gitignore切替)",
       win = {
         input = {
@@ -144,10 +241,11 @@ function M.insert_file_paths()
       confirm = function(picker)
         local selected = picker:selected({ fallback = true })
         local picker_cwd = picker:cwd() or cwd
+        confirmed = true
         picker:close()
 
         if not selected or #selected == 0 then
-          return_to_insert(false)
+          resume_insert()
           return
         end
 
@@ -155,12 +253,15 @@ function M.insert_file_paths()
         for _, item in ipairs(selected) do
           local rel = to_relative_path(item.file or item.text, picker_cwd)
           if rel and rel ~= "" then
-            table.insert(paths, rel)
+            if item.file and item.file:find("/$") and not rel:find("/$") then
+              rel = rel .. "/"
+            end
+            table.insert(paths, target.prefix .. rel)
           end
         end
 
         if #paths == 0 then
-          return_to_insert(false)
+          resume_insert()
           return
         end
 
@@ -170,19 +271,13 @@ function M.insert_file_paths()
           end
           vim.api.nvim_set_current_win(cur_win)
 
-          -- カーソル位置の単語断片を置換して挿入
-          local col = cursor[2] + 1
-          local word_pattern = "[^%s\"']*"
-          local before = col > 1 and line:sub(1, col - 1):reverse():match(word_pattern):reverse() or ""
-          local after = line:sub(col):match(word_pattern) or ""
-          if #before == 0 and #after == 0 and #line > col then
-            col = col + 1
-            after = line:sub(col):match(word_pattern) or ""
+          -- 入力中の断片を選択したパスで置き換える
+          -- 断片の途中にカーソルがある場合は後ろの続きも置き換え、閉じ括弧などの記号は残す
+          local before_path = before_cursor:sub(1, #before_cursor - #target.word)
+          local rest_of_line = after_cursor
+          if target.word ~= "" or not was_insert then
+            rest_of_line = after_cursor:gsub("^[%w_%-%./]+", "")
           end
-
-          local replace_at = col - #before
-          local before_path = replace_at > 1 and line:sub(1, replace_at - 1) or ""
-          local rest_of_line = #line >= (col + #after) and line:sub(col + #after) or ""
 
           local new_line = before_path .. paths[1] .. rest_of_line
           vim.api.nvim_buf_set_lines(cur_buf, cursor[1] - 1, cursor[1], false, { new_line })
@@ -208,7 +303,9 @@ function M.insert_file_paths()
         end)
       end,
       on_close = function()
-        -- キャンセル時も何もせず終了
+        if not confirmed then
+          resume_insert()
+        end
       end,
     })
   end)

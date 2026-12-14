@@ -38,10 +38,12 @@ function M.opts()
           require("config.snacks_custom").toggle_all(picker)
         end,
         edit_parent_dir = function(picker, item)
-          if not item or not item.file then
+          local path = item and Snacks.picker.util.path(item)
+          if not path then
             return
           end
-          local parent = vim.fn.fnamemodify(item.file, ":h")
+          -- 検索場所が cwd と違っても正しく開けるよう、フルパスから求める
+          local parent = vim.fn.fnameescape(vim.fn.fnamemodify(path, ":.:h"))
           picker:close()
           vim.schedule(function()
             local cmd = ":e " .. parent .. "/"
@@ -84,6 +86,9 @@ function M.opts()
           },
         },
         grep = {
+          finder = function(opts, ctx)
+            return require("config.snacks_path_grep").grep_finder(opts, ctx)
+          end,
           win = {
             input = {
               keys = {
@@ -148,7 +153,8 @@ function M.keys()
     -- Grep (既存 ;g* 体系を維持)
     -- =========================================================================
     { ";gg", function() Snacks.picker.grep() end, mode = "n", desc = "Live grep" },
-    { ";gg", function() Snacks.picker.grep_word() end, mode = "x", desc = "Grep visual selection" },
+    -- 選択範囲は単語の一部でも一致させる (grep_word 既定の --word-regexp を外す)
+    { ";gg", function() Snacks.picker.grep_word({ args = {} }) end, mode = "x", desc = "Grep visual selection" },
     { ";gw", function() Snacks.picker.grep_word() end, mode = { "n", "x" }, desc = "Grep word under cursor" },
     { ";ge", function() Snacks.picker.grep({ cwd = vim.fn.expand("%:p:h") }) end, desc = "Live grep (current dir)" },
     {
