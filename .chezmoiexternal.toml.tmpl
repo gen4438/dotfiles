@@ -185,33 +185,6 @@
     refreshPeriod = "168h"
 {{- end }}
 
-# fend - Arbitrary-precision unit-aware calculator (used by nvim config/calc.lua)
-# Platform-specific release naming patterns:
-# Linux x86_64: fend-{version}-linux-x86_64-musl.zip
-# Linux aarch64: fend-{version}-linux-aarch64-gnu.zip
-# Linux armv7: no prebuilt binary, external skipped
-# macOS aarch64: fend-{version}-macos-aarch64.zip (Intel Mac: installed via Brewfile)
-# Windows: fend-{version}-windows-x64-exe.zip (x64 only, runs on arm64 by emulation)
-# Android (Termux): no prebuilt binary, external skipped
-{{- if eq .chezmoi.os "windows" }}
-[".local/bin/fend.exe"]
-    type = "archive-file"
-    url = {{ gitHubLatestReleaseAssetURL "printfn/fend" "fend-*-windows-x64-exe.zip" | quote }}
-    executable = true
-    path = "fend.exe"
-    refreshPeriod = "168h"
-{{- else }}
-{{- $fendAsset := get (dict "linux/amd64" "linux-x86_64-musl" "linux/arm64" "linux-aarch64-gnu" "darwin/arm64" "macos-aarch64") (printf "%s/%s" .chezmoi.os .chezmoi.arch) }}
-{{- if $fendAsset }}
-[".local/bin/fend"]
-    type = "archive-file"
-    url = {{ gitHubLatestReleaseAssetURL "printfn/fend" (printf "fend-*-%s.zip" $fendAsset) | quote }}
-    executable = true
-    path = "fend"
-    refreshPeriod = "168h"
-{{- end }}
-{{- end }}
-
 {{- if eq .chezmoi.os "windows" }}
 # VirtualDesktopAccessor - DLL used by AutoHotkey to move windows between virtual desktops
 # Pinned (not "latest"): AutoHotkey keeps the DLL loaded, so an automatic update would fail

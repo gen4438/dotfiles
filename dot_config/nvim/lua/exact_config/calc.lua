@@ -1,53 +1,65 @@
--- バッファ上の数式を fend (https://github.com/printfn/fend) で計算する
+-- バッファ上の数式を Neovim 内の Lua で計算する
 --
--- fend は .chezmoiexternal.toml.tmpl で ~/.local/bin に入る。
--- シェルを通さず直接起動するので、Windows でも 'shell' の設定に左右されない。
+-- 外部プロセスを起動しないため、Windows を含む全環境で即座に動作する。
+-- 通常の四則演算・累乗・剰余・16進リテラル (0x...)・math 関数 (sqrt, sin, log 等) に対応。
 -- 計算できない行があれば、バッファを変更せずに通知する。
 local M = {}
 
----@return string? path
-local function fend_path()
-  if vim.fn.executable("fend") == 1 then
-    return "fend"
+local CALC_ENV = {
+  abs = math.abs,
+  acos = math.acos,
+  asin = math.asin,
+  atan = math.atan,
+  atan2 = math.atan2,
+  ceil = math.ceil,
+  cos = math.cos,
+  cosh = math.cosh,
+  deg = math.deg,
+  e = math.exp(1),
+  exp = math.exp,
+  floor = math.floor,
+  fmod = math.fmod,
+  ln = math.log,
+  log = math.log,
+  log10 = math.log10,
+  max = math.max,
+  min = math.min,
+  pi = math.pi,
+  pow = math.pow,
+  rad = math.rad,
+  round = function(x)
+    return x >= 0 and math.floor(x + 0.5) or math.ceil(x - 0.5)
+  end,
+  sin = math.sin,
+  sinh = math.sinh,
+  sqrt = math.sqrt,
+  tan = math.tan,
+  tanh = math.tanh,
+}
+
+--- 53bit 未満の整数を大文字16進文字列に変換する (Windows の "%X" 32bit 上限を回避)
+---@param n number
+---@return string
+local function to_hex(n)
+  local sign = n < 0 and "-" or ""
+  n = math.abs(n)
+  if n == 0 then
+    return "0"
   end
-  -- GUI から起動した場合など、PATH に ~/.local/bin がないとき
-  local path = vim.fs.joinpath(vim.uv.os_homedir(), ".local", "bin", "fend")
-  if vim.fn.has("win32") == 1 then
-    path = path .. ".exe"
+  local digits = {}
+  while n > 0 do
+    local r = n % 16
+    digits[#digits + 1] = ("0123456789ABCDEF"):sub(r + 1, r + 1)
+    n = math.floor(n / 16)
   end
-  return vim.fn.executable(path) == 1 and path or nil
+  return sign .. table.concat(digits):reverse()
 end
 
----@param expr string
----@return string? result
----@return string? err
-local function run(expr)
-  local fend = fend_path()
-  if not fend then
-    return nil, "fend が見つかりません (chezmoi apply でインストールされます)"
-  end
-  -- "--" がないと、式と同名のファイルがあるときにその中身が評価される
-  local ok, res = pcall(function()
-    return vim.system({ fend, "--", expr }, { text = true }):wait(5000)
-  end)
-  if not ok then
-    return nil, tostring(res)
-  elseif res.code == 124 then
-    return nil, "計算が時間内に終わりませんでした"
-  end
-  local out = vim.trim(res.stdout or "")
-  if res.code ~= 0 or out == "" or out:find("\n") then
-    local err = vim.trim(res.stderr or ""):gsub("^Error: ", "")
-    return nil, err ~= "" and err or "計算結果を得られません"
-  end
-  return out
-end
-
---- 16進とみなせる数値に 0x を付ける (FF+10 -> 0xFF+0x10)
+--- 16進とみなせる整数トークンに 0x を付ける (FF+10 -> 0xFF+0x10)
 local function prefix_hex(expr)
-  return (expr:gsub("[%w_.]+", function(token)
+  return (expr:gsub("[%w_]+", function(token)
     local digits = token:gsub("^0[xX]", "")
-    if digits:match("^%x+%.?%x*$") then
+    if digits:match("^%x+$") then
       return "0x" .. digits
     end
   end))
@@ -63,28 +75,41 @@ function M.calc(expr, ibase, obase)
   if ibase == 16 then
     expr = prefix_hex(expr)
   end
-  if obase == 16 then
-    expr = expr .. " to base 16"
-  elseif ibase == 16 then
-    expr = expr .. " to decimal"
+  -- 関数定義や文字列連結による意図しない評価を禁止
+  if expr:find("%f[%a_]function%f[^%a_]") or expr:find("..", 1, true) then
+    return nil, "使用できない構文が含まれています"
   end
 
-  local out, err = run(expr)
-  if not out then
-    return nil, err
+  local fn, load_err = load("return (" .. expr .. ")", "calc", "t", CALC_ENV)
+  if not fn then
+    return nil, (load_err or "構文エラー"):gsub('^%[string "calc"%]:%d+:%s*', "")
   end
-  local result, approx = out:gsub("^approx%. ", "")
-  -- 近似値は小数 10 桁で丸められ、小さい値が 0 になる。有効 15 桁のほうが
-  -- 精度が高くなる (整数部が短い) ときだけ計算し直す
-  local int = result:match("^%-?(%x+)%.?%x*$")
-  if approx > 0 and int and #int < 5 then
-    local precise = run(expr .. " to 15 sf")
-    result = precise and precise:gsub("^approx%. ", "") or result
+
+  local ok, val = pcall(fn)
+  if not ok then
+    return nil, tostring(val):gsub('^%[string "calc"%]:%d+:%s*', "")
   end
+  if type(val) ~= "number" then
+    return nil, "計算結果が数値ではありません"
+  end
+  if val ~= val or math.abs(val) == math.huge then
+    return nil, "計算結果が無効です (NaN / Inf)"
+  end
+
   if obase == 16 then
-    result = result:gsub("^(%-?)0x", "%1"):upper()
+    if val ~= math.floor(val) then
+      return nil, "16進出力は整数のみ対応しています"
+    end
+    if math.abs(val) >= 2 ^ 53 then
+      return nil, "値が大きすぎます (2^53 未満に対応)"
+    end
+    return to_hex(val)
   end
-  return result
+
+  if val == math.floor(val) and math.abs(val) < 2 ^ 53 then
+    return ("%.0f"):format(val == 0 and 0 or val) -- -0 を防ぐ
+  end
+  return ("%.14g"):format(val)
 end
 
 --- 計算対象の範囲を { 行, 開始列, 終了列 } (0-indexed, 終了列は含まない) で返す

@@ -60,7 +60,7 @@ vim.keymap.set('n', '<Esc><Esc>', ':nohlsearch<CR><Esc>', { desc = "Clear search
 -- })
 
 -- Calculator and number conversion utilities
--- 現在行 / 選択範囲 (v/V/矩形) の数式を計算する (fend を使用)
+-- 現在行 / 選択範囲 (v/V/矩形) の数式を計算する (Lua で評価)
 -- <space>= は行単位なら "10*9 = 90" の形で式を残し、再実行で結果を更新する。他は結果に置き換える
 for lhs, spec in pairs({
   ['<space>='] = { 10, 10, "Calculate math expression", true },
