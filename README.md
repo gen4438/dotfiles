@@ -154,8 +154,8 @@ Use the manual update commands periodically to keep everything current.
 ## What Gets Installed
 
 ### Packages (OS-specific)
-- **Linux**: build-essential, ripgrep, fd-find, bat, git-delta, direnv, neovim, gh, etckeeper
-  - Ubuntu/Debian: Uses apt with PPA for latest versions
+- **Linux**: build-essential, ripgrep, fd-find, bat, git-delta, direnv, gh, etckeeper, and Neovim (official prebuilt stable binary installed to `/opt/nvim` and linked to `/usr/local/bin/nvim`)
+  - Ubuntu/Debian: Uses apt
   - RHEL/Fedora: Uses dnf with EPEL repository
   - Arch/Manjaro: Uses pacman with AUR support
 - **macOS**: Core utils, modern CLI tools, development environment via Homebrew

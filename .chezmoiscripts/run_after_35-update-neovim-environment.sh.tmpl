@@ -6,8 +6,21 @@ set -e
 
 # Include common libraries
 {{ template "lib-logging.sh.tmpl" . }}
+{{- if eq .chezmoi.os "linux" }}
+{{- if ne (.chezmoi.osRelease.id | default "") "termux" }}
+{{ template "lib-neovim-linux.sh.tmpl" . }}
+{{- end }}
+{{- end }}
 
 log_step "Updating Neovim environment..."
+
+{{- if eq .chezmoi.os "linux" }}
+{{- if ne (.chezmoi.osRelease.id | default "") "termux" }}
+# Update Neovim binary (Linux official stable release)
+log_step "Checking Neovim binary updates..."
+install_or_update_neovim_linux || log_warning "Failed to update Neovim binary"
+{{- end }}
+{{- end }}
 
 # Update Python packages for Neovim
 {{- if ne .chezmoi.os "android" }}

@@ -30,6 +30,7 @@ set -e
 # Include common libraries
 {{ template "lib-logging.sh.tmpl" . }}
 {{ template "lib-package-manager.sh.tmpl" . }}
+{{ template "lib-neovim-linux.sh.tmpl" . }}
 
 log_info "Installing essential packages for {{ .chezmoi.osRelease.name }}..."
 
@@ -48,16 +49,6 @@ install_packages_from_file "{{ .chezmoi.sourceDir }}/packages/linux-ubuntu.txt"
 log_step "Installing Ubuntu {{ $versionID }}-specific packages..."
 install_packages_from_file "{{ .chezmoi.sourceDir }}/packages/{{ base $versionFile }}"
 {{- end }}
-
-# Install Neovim from PPA
-log_running "Adding Neovim PPA..."
-if sudo -E add-apt-repository ppa:neovim-ppa/unstable -y; then
-    sudo -E apt update
-    install_packages neovim
-else
-    log_warning "Failed to add Neovim PPA, trying to install from default repos..."
-    install_packages neovim || log_warning "Neovim installation failed"
-fi
 
 # GitHub CLI
 log_running "Installing GitHub CLI..."
@@ -86,9 +77,6 @@ fi
 
 install_packages_from_file "{{ .chezmoi.sourceDir }}/packages/linux-redhat.txt"
 
-# Install Neovim
-install_packages neovim
-
 # GitHub CLI
 log_running "Installing GitHub CLI..."
 if ! check_command gh; then
@@ -102,14 +90,18 @@ fi
 log_step "Installing Arch-based distribution packages..."
 install_packages_from_file "{{ .chezmoi.sourceDir }}/packages/linux-arch.txt"
 
-# Install Neovim and GitHub CLI
-install_packages neovim github-cli
+# Install GitHub CLI
+install_packages github-cli
 
 {{- else }}
 log_warning "Unsupported distribution '{{ $distro }}'"
 log_warning "Please install packages manually"
 exit 0
 {{- end }}
+
+# Install Neovim from official prebuilt binary (stable)
+log_step "Installing Neovim (official binary)..."
+install_or_update_neovim_linux || log_warning "Neovim installation failed"
 
 # Install Japanese fonts if GUI or X11 forwarding might be used
 if [[ -n "$DISPLAY" || -n "$WAYLAND_DISPLAY" || -n "$XDG_SESSION_TYPE" ]]; then
