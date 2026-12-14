@@ -1,6 +1,23 @@
 -- snacks.nvim 共通設定 (Unix / Windows 共通)
 local M = {}
 
+-- 通知を標準の vim.notify と同じ見た目で cmd 領域 (:messages) に出す
+local function echo_notif(notif)
+  local function echo()
+    if notif.level == "error" then
+      vim.api.nvim_echo({ { notif.msg } }, true, { err = true })
+    else
+      local hl = notif.level == "warn" and "WarningMsg" or nil
+      vim.api.nvim_echo({ { notif.msg, hl } }, true, {})
+    end
+  end
+  if vim.in_fast_event() then
+    vim.schedule(echo)
+  else
+    echo()
+  end
+end
+
 function M.opts()
   return {
     -- 有効化するモジュール（必要なもののみ）
@@ -18,7 +35,15 @@ function M.opts()
     indent = { enabled = true },
     input = { enabled = true },
     lazygit = { enabled = true },
-    notifier = { enabled = true },
+    -- 右上のポップアップは出さず cmd 領域に表示する。
+    -- filter で false を返しても履歴には残るため ;fn での検索は使える
+    notifier = {
+      enabled = true,
+      filter = function(notif)
+        echo_notif(notif)
+        return false
+      end,
+    },
     picker = {
       enabled = true,
       actions = {
@@ -227,7 +252,6 @@ function M.keys()
     -- =========================================================================
     { "<leader>cc", function() Snacks.bufdelete() end, desc = "Delete buffer (keep window)" },
     { "so", function() Snacks.zen.zoom() end, mode = { "n", "x" }, desc = "Toggle window zoom" },
-    { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss all notifications" },
     { "<leader>sn", function() Snacks.picker.notifications() end, desc = "Notification history" },
     { "<leader>js", function() Snacks.scratch() end, desc = "Toggle scratch buffer" },
     { "<leader>jS", function() Snacks.scratch.select() end, desc = "Select scratch buffer" },
