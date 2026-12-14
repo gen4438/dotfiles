@@ -1,0 +1,12 @@
+{{- if ne .chezmoi.os "windows" -}}
+{{ template "shebang-bash.tmpl" . }}
+# Restore terminal mode if chezmoi v2.75.0 left the TTY in raw mode (-opost)
+# after HTTP 304 cache revalidation (when ~/.config/chezmoi/chezmoi.toml has
+# not yet been regenerated with `chezmoi init` to include `progress = false`).
+
+if [[ -t 0 ]] && command -v stty >/dev/null 2>&1 && stty -a 2>/dev/null | grep -qE '(^|[[:space:]])-opost([[:space:]]|$)'; then
+    stty opost onlcr icanon echo isig icrnl iexten brkint 2>/dev/null || true
+    printf '\033[?2004l\033[?25h\r\033[2K'
+    echo "[WARN] Restored TTY from raw mode left by chezmoi (run 'chezmoi init' to apply 'progress = false')"
+fi
+{{ end -}}
