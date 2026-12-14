@@ -72,6 +72,9 @@ for lhs, spec in pairs({
     require('config.calc').run(spec[1], spec[2], spec[4])
   end, { desc = spec[3] })
 end
+vim.keymap.set({ 'n', 'x' }, '<space>+', function()
+  require('config.calc').sum()
+end, { desc = "Sum and average numbers in selection/paragraph" })
 
 -- Japanese input mode helpers
 vim.keymap.set('n', 'い', 'i', { desc = "Insert mode (Japanese い → i)" })

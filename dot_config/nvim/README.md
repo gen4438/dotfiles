@@ -107,7 +107,8 @@ This configuration includes multiple AI-powered tools:
 - `あ` → `a` (append mode)
 
 **Utility**:
-- `<space>=` - Calculate current line / `V` lines as `expr = result` (re-run to update), or replace a `v` / block selection with the result (evaluated in Lua)
+- `<space>=` - Calculate current line / `V` lines as `expr = result` (re-run to update; supports Markdown lists, labels, comments, variables, `ans`, comma/underscore separators, and math/bit functions), or replace a `v` / block selection with the result
+- `<space>+` - Sum & average numbers in selection (or current paragraph) and yank total
 - `<space>x/X/D` - Hex calculation / dec to hex / hex to dec
 - `yn/yp/yr/yd` - Copy filename/path/relative path/directory
 
