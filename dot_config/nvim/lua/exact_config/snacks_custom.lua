@@ -17,6 +17,97 @@ local function to_relative_path(file, cwd)
   return vim.fn.fnamemodify(file, ":.")
 end
 
+-- パス → 行 → 列 → 元の順 で比較する
+local function compare_path(a, b)
+  local a_key, b_key = a.file or a.text or "", b.file or b.text or ""
+  if a_key ~= b_key then
+    return a_key < b_key
+  end
+  local a_pos, b_pos = a.pos or { 0, 0 }, b.pos or { 0, 0 }
+  if a_pos[1] ~= b_pos[1] then
+    return a_pos[1] < b_pos[1]
+  end
+  if a_pos[2] ~= b_pos[2] then
+    return a_pos[2] < b_pos[2]
+  end
+  return a.idx < b.idx
+end
+
+-- ファイルの更新日時が新しい順 → パス順 で比較する関数を作る
+-- stat の結果は関数ごとにキャッシュし、切り替えるたびに取り直す
+local function new_compare_time()
+  local cache = {}
+  local function mtime(item)
+    local path = Snacks.picker.util.path(item)
+    if not path then
+      return 0
+    end
+    if not cache[path] then
+      local stat = vim.uv.fs_stat(path)
+      cache[path] = stat and (stat.mtime.sec + stat.mtime.nsec / 1e9) or 0
+    end
+    return cache[path]
+  end
+  return function(a, b)
+    local a_time, b_time = mtime(a), mtime(b)
+    if a_time ~= b_time then
+      return a_time > b_time
+    end
+    return compare_path(a, b)
+  end
+end
+
+-- <C-s> で切り替える順番。name は picker.toggles にも登録してあり、有効な間タイトルに表示される
+local sort_modes = {
+  { name = "sort_path", new = function() return compare_path end },
+  { name = "sort_time", new = new_compare_time },
+  { name = "sort_none", new = function() return require("snacks.picker.sort").idx() end },
+}
+
+-- ソート順を 既定 (スコア順) → パス順 → 更新日時順 → 元の順 (ソートなし) → 既定 と切り替える
+function M.cycle_sort(picker)
+  local opts = picker.opts
+  if opts.tree then
+    return -- explorer などのツリー表示は並び替えると壊れる
+  end
+  if not picker.default_sort then
+    picker.default_sort = { cmp = picker.sort, sort_empty = opts.matcher.sort_empty }
+  end
+
+  local current = 0
+  for i, mode in ipairs(sort_modes) do
+    if opts[mode.name] then
+      current = i
+    end
+    opts[mode.name] = false
+  end
+
+  local cmp, sort_empty = picker.default_sort.cmp, picker.default_sort.sort_empty
+  local mode = sort_modes[current + 1]
+  if mode then
+    opts[mode.name] = true
+    cmp, sort_empty = mode.new(), true
+  end
+
+  picker.sort = cmp
+  picker.list.topk.cmp = cmp -- 公開 API がないため、リストが保持する比較関数も直接差し替える
+  opts.matcher.sort_empty = sort_empty
+  picker:update_titles()
+  picker:find({ refresh = true })
+end
+
+-- 全選択を解除 (fzf の deselect-all)
+function M.deselect_all(picker)
+  picker.list:set_selected()
+end
+
+-- 選択状態を反転 (fzf の toggle-all)
+function M.toggle_all(picker)
+  picker.list:set_selected(vim.tbl_filter(function(item)
+    return not picker.list:is_selected(item)
+  end, picker:items()))
+end
+
 -- <C-o><C-p>: Insert / Visual モードから複数ファイルパスを選択してカーソル位置へ挿入
 function M.insert_file_paths()
   local mode = vim.fn.mode()

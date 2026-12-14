@@ -28,6 +28,15 @@ function M.opts()
         grep_to_files = function(picker)
           require("config.snacks_path_grep").grep_to_files(picker)
         end,
+        cycle_sort = function(picker)
+          require("config.snacks_custom").cycle_sort(picker)
+        end,
+        deselect_all = function(picker)
+          require("config.snacks_custom").deselect_all(picker)
+        end,
+        toggle_all = function(picker)
+          require("config.snacks_custom").toggle_all(picker)
+        end,
         edit_parent_dir = function(picker, item)
           if not item or not item.file then
             return
@@ -40,10 +49,26 @@ function M.opts()
           end)
         end,
       },
+      toggles = {
+        sort_path = "sort:path",
+        sort_time = "sort:time",
+        sort_none = "sort:none",
+      },
       win = {
         input = {
           keys = {
             ["<C-g>"] = { "toggle_ignored", mode = { "i", "n" } },
+            -- 以下は旧 fzf-lua のキーバインドを踏襲
+            -- (<C-n>/<C-p> の候補移動と <C-f>/<C-b> のプレビュースクロールは snacks の既定のまま使う)
+            ["<C-s>"] = { "cycle_sort", mode = { "i", "n" } },
+            ["<C-l>"] = { "list_bottom", mode = { "i", "n" } },
+            ["<C-h>"] = { "list_top", mode = { "i", "n" } },
+            ["<C-a>"] = { "select_all", mode = { "i", "n" } },
+            ["<C-d>"] = { "deselect_all", mode = { "i", "n" } },
+            ["<C-y>"] = { "toggle_all", mode = { "i", "n" } },
+            ["<C-u>"] = { "<C-u>", mode = "i", expr = true, desc = "delete to line start" },
+            ["<C-q>"] = { "qflist", mode = { "i", "n" } },
+            ["<C-S-q>"] = { "loclist", mode = { "i", "n" } },
           },
         },
       },
@@ -63,6 +88,7 @@ function M.opts()
             input = {
               keys = {
                 ["<C-p>"] = { "grep_to_files", mode = { "i", "n" } },
+                ["<A-g>"] = { "toggle_live", mode = { "i", "n" } }, -- grep 結果のあいまい検索に切替
               },
             },
           },
