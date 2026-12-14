@@ -85,6 +85,14 @@
         {
             "id": null,
             "keys": "alt+enter"
+        },
+        {
+            "id": null,
+            "keys": "ctrl+c"
+        },
+        {
+            "id": null,
+            "keys": "ctrl+v"
         }
     ],
     "newTabMenu": 
