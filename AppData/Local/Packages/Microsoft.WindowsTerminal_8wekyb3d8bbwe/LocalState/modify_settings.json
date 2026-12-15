@@ -1,0 +1,34 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Windows Terminal の settings.json を部分管理する。
+  - 共通設定の編集先: .chezmoitemplates/windows-terminal-settings.json
+  - 下の $sharedKeys と profiles.defaults (font.size を除く) だけを上書きし、
+    profiles.list / defaultProfile / schemes などは各 PC の値を残す
+  - settings.json がない PC では共通設定ファイル全体を初期値として使う
+*/ -}}
+{{- $sharedKeys := list "actions" "copyFormatting" "copyOnSelect" "disabledProfileSources" "keybindings" -}}
+{{- $sharedText := include ".chezmoitemplates/windows-terminal-settings.json" -}}
+{{- $currentText := .chezmoi.stdin | trimPrefix "﻿" -}}
+{{- if not (trim $currentText) -}}
+{{-   $sharedText -}}
+{{- else -}}
+{{-   $shared := fromJsonc $sharedText -}}
+{{-   $current := fromJsonc $currentText -}}
+{{-   $merged := fromJsonc $currentText -}}
+{{-   range $key := $sharedKeys -}}
+{{-     $merged = setValueAtPath (list $key) (index $shared $key) $merged -}}
+{{-   end -}}
+{{-   $currentDefaults := dig "profiles" "defaults" dict $current -}}
+{{-   $defaults := mergeOverwrite (deepCopy $currentDefaults) (deepCopy $shared.profiles.defaults) -}}
+{{-   $fontSize := dig "font" "size" "" $currentDefaults -}}
+{{-   if $fontSize -}}
+{{-     $defaults = setValueAtPath "font.size" $fontSize $defaults -}}
+{{-   end -}}
+{{-   $merged = setValueAtPath "profiles.defaults" $defaults $merged -}}
+{{- /* 内容が同じなら原文を返し、整形やキー順だけの diff を防ぐ */ -}}
+{{-   if eq (toJson $merged) (toJson $current) -}}
+{{-     .chezmoi.stdin -}}
+{{-   else -}}
+{{-     toPrettyJson "    " $merged -}}
+{{-   end -}}
+{{- end -}}
