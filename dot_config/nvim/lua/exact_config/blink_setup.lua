@@ -85,7 +85,7 @@ function M.opts()
     },
 
     sources = {
-      default = { "lsp", "path", "snippets", "buffer" },
+      default = { "lsp", "path", "snippets", "ultisnips", "buffer" },
       per_filetype = {
         lua = { inherit_defaults = true, "lazydev" },
         codecompanion = { "codecompanion", "buffer", "path" },
@@ -95,6 +95,16 @@ function M.opts()
           name = "LazyDev",
           module = "lazydev.integrations.blink",
           score_offset = 100,
+        },
+        -- UltiSnips (自作 + vim-snippets) を cmp-nvim-ultisnips + blink.compat 経由で表示
+        -- python3 が無く UltiSnips が読み込まれない環境では無効化する
+        ultisnips = {
+          -- blink.compat は name で nvim-cmp 側の登録名を引くので、登録名と一致させる
+          name = "ultisnips",
+          module = "blink.compat.source",
+          enabled = function()
+            return vim.g.did_plugin_ultisnips == 1
+          end,
         },
       },
     },

@@ -4,7 +4,8 @@ return {
   {
     'SirVer/ultisnips',
     enabled = true,
-    lazy = true,
+    -- blink.cmp の ultisnips ソース (blink.compat 経由) で使うため、挿入モードで読み込む
+    event = 'InsertEnter',
     dependencies = {
       'honza/vim-snippets',
     },
@@ -25,7 +26,6 @@ return {
         mode = "n",
         desc = "Pick UltiSnips snippet",
       },
-      { "<c-s>", mode = "i" },
     },
     init = function()
       vim.g.UltiSnipsSnippetDirectories = { vim.fn.stdpath("config") .. "/UltiSnips", 'UltiSnips' }
