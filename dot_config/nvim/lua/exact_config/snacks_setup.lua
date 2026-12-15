@@ -253,8 +253,7 @@ function M.keys()
     { "<leader>cc", function() Snacks.bufdelete() end, desc = "Delete buffer (keep window)" },
     { "so", function() Snacks.zen.zoom() end, mode = { "n", "x" }, desc = "Toggle window zoom" },
     { "<leader>sn", function() Snacks.picker.notifications() end, desc = "Notification history" },
-    { "<leader>js", function() Snacks.scratch() end, desc = "Toggle scratch buffer" },
-    { "<leader>jS", function() Snacks.scratch.select() end, desc = "Select scratch buffer" },
+    -- scratch は :Scratch [ft] / :ScratchSelect で開く (<leader>j は flash の行ジャンプで使用)
 
     -- =========================================================================
     -- 複数ファイルパス挿入 (旧 fzf-lua の <C-o><C-p> を移植)
@@ -271,11 +270,17 @@ function M.keys()
 end
 
 function M.init()
+  local function open_scratch(opts)
+    Snacks.scratch({ ft = opts.args ~= "" and opts.args or nil })
+  end
+  vim.api.nvim_create_user_command("Scratch", open_scratch,
+    { nargs = "?", complete = "filetype", desc = "Toggle scratch buffer" })
+  vim.api.nvim_create_user_command("ScratchSelect", function()
+    Snacks.scratch.select()
+  end, { desc = "Select scratch buffer" })
   -- 旧 junkfile.vim 互換コマンド
-  vim.api.nvim_create_user_command("JunkfileOpen", function(opts)
-    local ft = (opts.args and opts.args ~= "") and opts.args or nil
-    Snacks.scratch({ ft = ft })
-  end, { nargs = "?", desc = "Open scratch buffer (JunkfileOpen compat)" })
+  vim.api.nvim_create_user_command("JunkfileOpen", open_scratch,
+    { nargs = "?", complete = "filetype", desc = "Open scratch buffer (JunkfileOpen compat)" })
 end
 
 return M
