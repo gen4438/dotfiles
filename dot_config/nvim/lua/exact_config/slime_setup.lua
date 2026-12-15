@@ -217,9 +217,14 @@ function M.config(opts)
   -- ターミナルチャンネルの追跡 (neovim ターゲット用)
   ------------------------------------------------------------------------------
 
-  local function add_terminal_channel(jobid)
+  local buf_channels = {}
+
+  local function add_terminal_channel(jobid, buf)
     if type(jobid) ~= "number" or jobid <= 0 then
       return
+    end
+    if buf then
+      buf_channels[buf] = jobid
     end
     local channels = vim.g.slime_last_channel or {}
     for _, ch in ipairs(channels) do
@@ -250,21 +255,31 @@ function M.config(opts)
     group = group,
     pattern = "*",
     callback = function(ev)
-      add_terminal_channel(vim.bo[ev.buf].channel)
+      if not vim.api.nvim_buf_is_valid(ev.buf) then
+        return
+      end
+      add_terminal_channel(vim.bo[ev.buf].channel, ev.buf)
     end,
   })
   vim.api.nvim_create_autocmd("TermClose", {
     group = group,
     pattern = "*",
     callback = function(ev)
-      remove_terminal_channel(vim.bo[ev.buf].channel)
+      local jobid = buf_channels[ev.buf]
+      buf_channels[ev.buf] = nil
+      if not jobid and vim.api.nvim_buf_is_valid(ev.buf) then
+        jobid = vim.bo[ev.buf].channel
+      end
+      if jobid then
+        remove_terminal_channel(jobid)
+      end
     end,
   })
 
   -- 遅延ロード時点で既に開いているターミナルを登録
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "terminal" then
-      add_terminal_channel(vim.bo[buf].channel)
+    if vim.api.nvim_buf_is_valid(buf) and vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "terminal" then
+      add_terminal_channel(vim.bo[buf].channel, buf)
     end
   end
 
