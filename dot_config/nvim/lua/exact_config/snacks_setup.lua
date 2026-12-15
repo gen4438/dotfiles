@@ -18,6 +18,38 @@ local function echo_notif(notif)
   end
 end
 
+-- picker の候補リストで、表示範囲の上端 / 中央 / 下端へ移動する (Vim の H / M / L 相当)
+---@param where "top"|"middle"|"bottom"
+local function list_screen_move(picker, where)
+  local list = picker.list
+  local height, count = list:height(), list:count()
+  if count == 0 then
+    return
+  end
+  -- リストが逆順表示のレイアウトでは、画面の上端が番号の大きい側になる
+  if list.reverse and where ~= "middle" then
+    where = where == "top" and "bottom" or "top"
+  end
+  local first, last = list.top, math.min(list.top + height - 1, count)
+  -- 端に寄せたときにリストがスクロールしないよう、Vim と同じく scrolloff の分だけ内側に止める
+  local scrolloff = math.min(list.state.scrolloff, math.floor((height - 1) / 2))
+  local idx
+  if where == "top" then
+    idx = first == 1 and 1 or first + scrolloff
+  elseif where == "bottom" then
+    idx = last == count and count or last - scrolloff
+  else
+    idx = math.floor((first + last) / 2)
+  end
+  list:_move(idx, true)
+end
+
+-- 候補リストを 1 ページ送る (Vim の <C-f> / <C-b> と同じく 2 行重ねる)
+---@param direction 1|-1
+local function list_page(picker, direction)
+  picker.list:scroll(direction * math.max(picker.list:height() - 2, 1))
+end
+
 function M.opts()
   return {
     -- 有効化するモジュール（必要なもののみ）
@@ -62,6 +94,30 @@ function M.opts()
         toggle_all = function(picker)
           require("config.snacks_custom").toggle_all(picker)
         end,
+        -- 候補リストの各行にラベルを出し、選んだ行へカーソルを飛ばす
+        flash = function(picker)
+          require("flash").jump({
+            pattern = "^",
+            label = { after = { 0, 0 } },
+            search = {
+              mode = "search",
+              exclude = {
+                function(win)
+                  return win ~= picker.list.win.win
+                end,
+              },
+            },
+            action = function(match)
+              picker.list:_move(picker.list:row2idx(match.pos[1]), true, true)
+            end,
+          })
+        end,
+        noop = function() end,
+        list_screen_top = function(picker) list_screen_move(picker, "top") end,
+        list_screen_middle = function(picker) list_screen_move(picker, "middle") end,
+        list_screen_bottom = function(picker) list_screen_move(picker, "bottom") end,
+        list_page_down = function(picker) list_page(picker, 1) end,
+        list_page_up = function(picker) list_page(picker, -1) end,
         edit_parent_dir = function(picker, item)
           local path = item and Snacks.picker.util.path(item)
           if not path then
@@ -84,18 +140,54 @@ function M.opts()
       win = {
         input = {
           keys = {
+            -- <Esc><Esc> で normal mode に入るクセで閉じてしまわないよう、normal の <Esc> は無効にする
+            -- (閉じるのは normal の q / insert の <C-c>)
+            ["<Esc>"] = { "noop", mode = "n" },
             ["<C-g>"] = { "toggle_ignored", mode = { "i", "n" } },
             -- 以下は旧 fzf-lua のキーバインドを踏襲
-            -- (<C-n>/<C-p> の候補移動と <C-f>/<C-b> のプレビュースクロールは snacks の既定のまま使う)
+            -- (<C-n>/<C-p> の候補移動は snacks の既定のまま使う)
             ["<C-s>"] = { "cycle_sort", mode = { "i", "n" } },
             ["<C-l>"] = { "list_bottom", mode = { "i", "n" } },
             ["<C-h>"] = { "list_top", mode = { "i", "n" } },
             ["<C-a>"] = { "select_all", mode = { "i", "n" } },
-            ["<C-d>"] = { "deselect_all", mode = { "i", "n" } },
+            ["<C-d>"] = { "deselect_all", mode = "i" },
             ["<C-y>"] = { "toggle_all", mode = { "i", "n" } },
             ["<C-u>"] = { "<C-u>", mode = "i", expr = true, desc = "delete to line start" },
+            -- <C-f>/<C-b> は insert mode ではプレビューのスクロール (snacks の既定と同じ)
+            ["<C-f>"] = { "preview_scroll_down", mode = "i" },
+            ["<C-b>"] = { "preview_scroll_up", mode = "i" },
+            -- normal mode (<Esc> で入る) では Vim と同じ感覚で候補リストを移動する (j/k/gg/G は既定で使える)。
+            -- 同じキーをモード別に割り当てるため、テーブルのキーは名前にして lhs を先頭に書く
+            normal_scroll_down = { "<C-d>", "list_scroll_down", mode = "n", desc = "list_scroll_down" },
+            normal_scroll_up = { "<C-u>", "list_scroll_up", mode = "n", desc = "list_scroll_up" },
+            normal_page_down = { "<C-f>", "list_page_down", mode = "n", desc = "list_page_down" },
+            normal_page_up = { "<C-b>", "list_page_up", mode = "n", desc = "list_page_up" },
+            ["H"] = "list_screen_top",
+            ["M"] = "list_screen_middle",
+            ["L"] = "list_screen_bottom",
+            ["zt"] = "list_scroll_top",
+            ["zz"] = "list_scroll_center",
+            ["zb"] = "list_scroll_bottom",
+            ["s"] = { "flash", mode = "n" },
+            ["<A-s>"] = { "flash", mode = { "i", "n" } },
             ["<C-q>"] = { "qflist", mode = { "i", "n" } },
             ["<C-S-q>"] = { "loclist", mode = { "i", "n" } },
+          },
+        },
+        -- リスト側にフォーカスがあるときも同じ操作にする
+        list = {
+          keys = {
+            ["<Esc>"] = "noop",
+            ["<C-f>"] = "list_page_down",
+            ["<C-b>"] = "list_page_up",
+            ["H"] = "list_screen_top",
+            ["M"] = "list_screen_middle",
+            ["L"] = "list_screen_bottom",
+          },
+        },
+        preview = {
+          keys = {
+            ["<Esc>"] = "noop",
           },
         },
       },
