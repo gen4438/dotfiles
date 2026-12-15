@@ -109,10 +109,16 @@ return {
   {
     'dhruvasagar/vim-table-mode',
     lazy = true,
+    cmd = { "TableModeToggle", "TableModeEnable", "Tableize", "TableModeRealign" },
     keys = {
       "<leader>tm",
-      "<leader>tt",
-    }
+      -- 選択範囲 (CSV など) をテーブルに変換。normal の ,t* はテーマ切替などに使うので visual のみ
+      { "<leader>tt", "<Plug>(table-mode-tableize)", mode = "x", desc = "Tableize selection" },
+    },
+    init = function()
+      -- プラグイン標準の ,tt (normal / visual) を作らせない。visual は上の keys で定義
+      vim.g.table_mode_disable_tableize_mappings = 1
+    end,
   },
 
   -- 矩形選択に対して:<range>!<filter>を実行
