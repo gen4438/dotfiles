@@ -1,8 +1,8 @@
-# PC 固有の設定は config.local に書く (chezmoi 管理外)
-# 先に書かれた値が優先されるため、Include は Host * より前に置く
-Include config.local
+# 先に書かれた値が優先される: 個別設定 (*.conf) > config.local > Host *
 Include *.conf
 Include config.d/*.conf
+# PC 固有の既定値やホストは config.local に書く (chezmoi 管理外)
+Include config.local
 
 # Host example
 # HostName example.com
