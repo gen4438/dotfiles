@@ -48,7 +48,7 @@ function M.opts()
       },
       list = {
         selection = {
-          preselect = true,
+          preselect = false,
           auto_insert = true,
         },
       },
