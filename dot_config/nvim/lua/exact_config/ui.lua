@@ -169,30 +169,10 @@ M.setup_gui_keymaps = function()
   end
 end
 
--- Toggle functions for UI elements
-M.toggle_relative_numbers = function()
-  vim.opt.relativenumber = not vim.opt.relativenumber:get()
-end
-
-M.toggle_list_chars = function()
-  vim.opt.list = not vim.opt.list:get()
-end
-
-M.toggle_cursor_line = function()
-  vim.opt.cursorline = not vim.opt.cursorline:get()
-end
-
-M.toggle_wrap = function()
-  vim.opt.wrap = not vim.opt.wrap:get()
-end
-
 -- Setup toggle keymaps
 M.setup_toggle_keymaps = function()
-  vim.keymap.set('n', '<leader>tn', M.toggle_relative_numbers, { desc = "Toggle relative numbers" })
-  vim.keymap.set('n', '<leader>tl', M.toggle_list_chars, { desc = "Toggle list characters" })
-  vim.keymap.set('n', '<leader>tc', M.toggle_cursor_line, { desc = "Toggle cursor line" })
-  vim.keymap.set('n', '<leader>tw', M.toggle_wrap, { desc = "Toggle line wrap" })
-  
+  -- ,t 系のトグル (相対行番号 / listchars / cursorline / wrap) は廃止
+  -- (,tc / ,tn / ,tl がテーマ切替と重複していたため)
   -- Alternative wrap toggle (keeping existing binding)
   vim.keymap.set('n', '<Space>w', ':setlocal wrap!<CR>', { desc = "Toggle wrap" })
 end

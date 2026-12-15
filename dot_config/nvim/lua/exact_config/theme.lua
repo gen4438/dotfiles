@@ -145,28 +145,32 @@ M.cycle_favorites = function()
   M.set_colorscheme(theme)
 end
 
--- Toggle between light and dark variants
-M.toggle_background = function()
-  local current = M.get_current_theme()
-  local theme_variants = {
-    ["catppuccin-latte"] = "catppuccin-mocha",
-    ["catppuccin-mocha"] = "catppuccin-latte",
-    ["tokyonight-day"] = "tokyonight-night",
-    ["tokyonight-night"] = "tokyonight-day",
-    ["gruvbox"] = "gruvbox", -- Same theme, just toggle background
+-- Switch to the dark or light variant of the current theme
+-- bg: "dark" | "light"
+M.set_background = function(bg)
+  local variants = {
+    dark = {
+      ["catppuccin-latte"] = "catppuccin-mocha",
+      ["tokyonight-day"] = "tokyonight-night",
+    },
+    light = {
+      ["catppuccin-mocha"] = "catppuccin-latte",
+      ["tokyonight-night"] = "tokyonight-day",
+    },
   }
 
-  if theme_variants[current] then
-    if current == "gruvbox" then
-      -- Toggle background for gruvbox
-      vim.opt.background = vim.opt.background:get() == "dark" and "light" or "dark"
-    else
-      M.set_colorscheme(theme_variants[current])
-    end
+  local target = variants[bg][M.get_current_theme()]
+  if target then
+    M.set_colorscheme(target)
   else
-    -- Generic background toggle
-    vim.opt.background = vim.opt.background:get() == "dark" and "light" or "dark"
+    -- gruvbox など background だけで切り替わるテーマ
+    vim.opt.background = bg
   end
+end
+
+-- Toggle between light and dark variants (:ColorsToggle 用)
+M.toggle_background = function()
+  M.set_background(vim.opt.background:get() == "dark" and "light" or "dark")
 end
 
 -- Create user commands for theme management
@@ -206,7 +210,8 @@ end
 M.setup_keymaps = function()
   vim.keymap.set('n', '<leader>tc', ':Colors<CR>', { desc = 'Choose colorscheme' })
   vim.keymap.set('n', '<leader>tn', M.cycle_favorites, { desc = 'Next favorite theme' })
-  vim.keymap.set('n', '<leader>tt', M.toggle_background, { desc = 'Toggle light/dark theme' })
+  vim.keymap.set('n', '<leader>td', function() M.set_background('dark') end, { desc = 'Dark theme' })
+  vim.keymap.set('n', '<leader>tl', function() M.set_background('light') end, { desc = 'Light theme' })
   vim.keymap.set('n', '<leader>tr', ':ColorsReset<CR>', { desc = 'Reset to default theme' })
 end
 
