@@ -65,7 +65,6 @@ function M.opts()
         ["<Tab>"] = { "show_and_insert", "select_next" },
         ["<S-Tab>"] = { "select_prev", "fallback" },
         ["<C-y>"] = { "select_and_accept", "fallback" },
-        ["<CR>"] = { "accept", "fallback" },
         ["<C-e>"] = { "cancel", "fallback" },
         -- keymaps.lua のコマンドラインパス挿入 (<C-p>: フルパス, <C-n>: ファイル名) を維持
         ["<C-p>"] = false,
@@ -78,7 +77,7 @@ function M.opts()
         list = {
           selection = {
             preselect = false,
-            auto_insert = false,
+            auto_insert = true,
           },
         },
       },
