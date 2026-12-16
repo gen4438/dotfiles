@@ -182,7 +182,40 @@ local function path_at_cursor(before_cursor, cwd)
   return target
 end
 
+-- 入力欄の文字列をパスとして解釈し、ディレクトリ部分を検索場所、残りを検索語にする filter.transform を作る
+-- ディレクトリ部分が書き換えられたら true を返し、新しい場所で候補を取り直させる
+local function new_path_filter(base_cwd)
+  local current_prefix, wants_hidden, hidden_by_filter
+  return function(picker, filter)
+    local prefix, query, dir = split_path_prefix(filter.pattern, base_cwd)
+    filter.pattern = query
+    local refresh = false
+
+    if prefix ~= current_prefix then
+      current_prefix = prefix
+      picker:set_cwd(dir)
+      picker.opts.path_prefix = prefix
+      refresh = true
+    end
+
+    -- 検索語が "." で始まる間は隠しファイルも出す (手動で切り替えた状態は変えない)
+    local wants = query:find("^%.") ~= nil
+    if wants ~= (wants_hidden or false) then
+      wants_hidden = wants
+      if wants then
+        hidden_by_filter = not picker.opts.hidden
+        picker.opts.hidden = true
+      elseif hidden_by_filter then
+        picker.opts.hidden = false
+      end
+      refresh = true
+    end
+    return refresh
+  end
+end
+
 -- <C-o><C-p>: Insert / Visual モードから複数ファイルパスを選択してカーソル位置へ挿入
+-- 入力済みのパスは検索欄の初期値になり、ディレクトリ部分も含めて書き換えられる
 function M.insert_file_paths()
   local mode = vim.fn.mode()
   local was_insert = mode == "i" or mode == "ic" or mode == "ix"
@@ -191,8 +224,8 @@ function M.insert_file_paths()
   local cursor = vim.api.nvim_win_get_cursor(cur_win)
   local line = vim.api.nvim_buf_get_lines(cur_buf, cursor[1] - 1, cursor[1], false)[1] or ""
   local before_cursor, after_cursor = line:sub(1, cursor[2]), line:sub(cursor[2] + 1)
-  local target = path_at_cursor(before_cursor, vim.fn.getcwd())
-  local cwd = target.dir
+  local cwd = vim.fn.getcwd()
+  local target = path_at_cursor(before_cursor, cwd)
 
   local function return_to_insert(at_eol)
     if was_insert then
@@ -226,10 +259,15 @@ function M.insert_file_paths()
 
   vim.schedule(function()
     Snacks.picker.files({
-      cwd = cwd,
-      pattern = target.query,
+      cwd = target.dir,
+      pattern = target.word,
+      filter = { transform = new_path_filter(cwd) },
+      -- 検索場所を変えながら複数選択できるよう、候補ごとに入力欄のディレクトリ表記を覚えておく
+      transform = function(item, ctx)
+        item.path_prefix = ctx.picker.opts.path_prefix
+        item.key = item.path_prefix .. item.text -- 別の場所にある同名ファイルを別の候補として選択できるようにする
+      end,
       args = has_fd and { "--type", "d" } or nil, -- ディレクトリも候補に含める
-      hidden = target.query:find("^%.") ~= nil, -- "." から入力したときは隠しファイルも出す
       title = "パス挿入 (TAB: 複数選択, Ctrl-G: gitignore切替)",
       win = {
         input = {
@@ -240,7 +278,6 @@ function M.insert_file_paths()
       },
       confirm = function(picker)
         local selected = picker:selected({ fallback = true })
-        local picker_cwd = picker:cwd() or cwd
         confirmed = true
         picker:close()
 
@@ -251,12 +288,12 @@ function M.insert_file_paths()
 
         local paths = {}
         for _, item in ipairs(selected) do
-          local rel = to_relative_path(item.file or item.text, picker_cwd)
+          local rel = to_relative_path(item.file or item.text, item.cwd)
           if rel and rel ~= "" then
             if item.file and item.file:find("/$") and not rel:find("/$") then
               rel = rel .. "/"
             end
-            table.insert(paths, target.prefix .. rel)
+            table.insert(paths, (item.path_prefix or "") .. rel)
           end
         end
 

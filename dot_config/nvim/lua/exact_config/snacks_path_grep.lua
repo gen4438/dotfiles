@@ -125,7 +125,8 @@ end
 function M.files_to_grep(picker)
   local st = vim.deepcopy(picker.opts.path_grep or { grep_query = "" })
   local cwd = picker:cwd()
-  st.path_query = picker.input:get() or ""
+  -- 入力欄にディレクトリ部分を含む picker (パス挿入) もあるため、実際に照合している検索語を使う
+  st.path_query = picker.matcher.pattern
   st.paths = nil
 
   if st.path_query ~= "" then
