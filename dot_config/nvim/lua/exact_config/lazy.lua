@@ -34,6 +34,8 @@ require("lazy").setup({
   -- Configure any other settings here. See the documentation for more details.
   -- colorscheme that will be used when installing plugins.
   -- install = { colorscheme = { "habamax" } },
+  -- dev = true のプラグインは手元の開発用ディレクトリを優先する
+  dev = { path = "~/Projects/neovim", fallback = true },
   -- automatically check for plugin updates
   checker = { enabled = false },
 })

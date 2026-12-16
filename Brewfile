@@ -67,6 +67,7 @@ brew "zimfw"
 
 # macOS specific tools
 brew "mas"  # Mac App Store CLI
+brew "yap" if MacOS.version >= "26"  # On-device speech recognition (vimimi.nvim)
 
 # AI coding tools
 # Claude Code is installed via official script (curl -fsSL https://claude.ai/install.sh | bash)

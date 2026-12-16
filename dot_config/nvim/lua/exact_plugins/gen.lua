@@ -54,4 +54,26 @@ return {
       window = "split", -- "float" | "split"
     },
   },
+
+  -- 音声入力 (挿入位置がカーソルから独立し、話しながら別の場所を編集できる)
+  {
+    "gen4438/vimimi.nvim",
+    dev = true, -- ~/Projects/neovim にあればそれを、なければ GitHub から取得する
+    cmd = "Vimimi",
+    keys = {
+      { "<leader>vv", "<Cmd>Vimimi toggle<CR>", desc = "Dictation: start at the end of the line / stop" },
+      { "<leader>vi", "<Cmd>Vimimi insert<CR>", desc = "Dictation: before the cursor" },
+      { "<leader>va", "<Cmd>Vimimi append<CR>", desc = "Dictation: after the cursor" },
+      { "<leader>vI", "<Cmd>Vimimi line_start<CR>", desc = "Dictation: start of the line" },
+      { "<leader>vA", "<Cmd>Vimimi line_end<CR>", desc = "Dictation: end of the line" },
+      { "<leader>vo", "<Cmd>Vimimi line_below<CR>", desc = "Dictation: new line below" },
+      { "<leader>vO", "<Cmd>Vimimi line_above<CR>", desc = "Dictation: new line above" },
+      { "<leader>vgg", "<Cmd>Vimimi top<CR>", desc = "Dictation: start of the buffer" },
+      { "<leader>vG", "<Cmd>Vimimi bottom<CR>", desc = "Dictation: end of the buffer" },
+      { "<leader>vm", "<Cmd>Vimimi append<CR>", desc = "Dictation: after the cursor" },
+    },
+    opts = {
+      labels = { starting = "準備中…", listening = "聞き取り中", stopping = "停止中…" },
+    },
+  },
 }

@@ -110,6 +110,7 @@ This configuration includes multiple AI-powered tools:
 - `<space>=` - Calculate current line / `V` lines as `expr = result` (re-run to update; supports Markdown lists, labels, comments, variables, `ans`, comma/underscore separators, and math/bit functions), or replace a `v` / block selection with the result
 - `<space>+` - Sum & average numbers in selection (or current paragraph) and yank total
 - `<space>x/X/D` - Hex calculation / dec to hex / hex to dec
+- `<leader>vv` - Start dictation at the end of the line / stop. `<leader>v` + `i a I A o O gg G` - Dictate where that Vim command would insert ([vimimi.nvim](https://github.com/gen4438/vimimi.nvim))
 - `yn/yp/yr/yd` - Copy filename/path/relative path/directory
 
 ### Color Themes

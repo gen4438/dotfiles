@@ -44,7 +44,21 @@ return {
           -- end,
           "aerial",
         },
-        lualine_x = { 'encoding', { 'fileformat', symbols = { unix = 'LF', dos = 'CRLF', mac = 'CR' } }, 'filetype' },
+        lualine_x = {
+          -- 音声入力の状態 (プラグインが読み込まれるまでは何も表示しない)
+          {
+            function()
+              local vimimi = package.loaded["vimimi"]
+              return vimimi and vimimi.status() or ""
+            end,
+            color = function()
+              local vimimi = package.loaded["vimimi"]
+              local listening = vimimi and vimimi.state() == "listening"
+              return listening and "VimimiMarker" or "VimimiWaiting"
+            end,
+          },
+          'encoding', { 'fileformat', symbols = { unix = 'LF', dos = 'CRLF', mac = 'CR' } }, 'filetype',
+        },
         lualine_y = { 'progress' },
         lualine_z = { 'location' }
       },
