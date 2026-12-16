@@ -73,7 +73,7 @@ return {
       { "<leader>vm", "<Cmd>Vimimi append<CR>", desc = "Dictation: after the cursor" },
     },
     opts = {
-      labels = { starting = "準備中…", listening = "聞き取り中", stopping = "停止中…" },
+      language = "ja-JP",
     },
   },
 }
