@@ -133,11 +133,23 @@ if check_directory "$HOME/.tmux/plugins/tpm"; then
         # Check if plugins are already installed by looking for common plugin directories
         if [[ ! -d "$HOME/.tmux/plugins/tmux-sensible" ]] && [[ ! -d "$HOME/.tmux/plugins/tmux-yank" ]]; then
             log_running "Installing tmux plugins..."
-            # Set TMUX_PLUGIN_MANAGER_PATH for the install script
-            export TMUX_PLUGIN_MANAGER_PATH="$HOME/.tmux/plugins"
-            # Run TPM install script
-            "$HOME/.tmux/plugins/tpm/bin/install_plugins"
-            log_success "tmux plugins installed"
+            # TPM reads TMUX_PLUGIN_MANAGER_PATH and @tpm_plugins from the tmux
+            # server, not from the shell environment. The default server may have
+            # started before TPM was cloned, or without the byobu config, so use
+            # a throwaway server on a private socket instead.
+            if (
+                tpm_tmpdir="$(mktemp -d)" || exit 1
+                unset TMUX TMUX_PANE
+                export TMUX_TMPDIR="$tpm_tmpdir"
+                trap 'tmux kill-server 2>/dev/null || true; rm -rf "$tpm_tmpdir"' EXIT
+                tmux -f "$HOME/.config/byobu/.tmux.conf" new-session -d &&
+                    tmux set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.tmux/plugins" &&
+                    "$HOME/.tmux/plugins/tpm/bin/install_plugins"
+            ); then
+                log_success "tmux plugins installed"
+            else
+                log_warning "Failed to install tmux plugins"
+            fi
         else
             log_success "tmux plugins already installed"
         fi
