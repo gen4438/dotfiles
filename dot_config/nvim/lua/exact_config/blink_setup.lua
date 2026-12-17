@@ -28,6 +28,10 @@ function M.opts()
       ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
       ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
       ["<C-y>"] = { "select_and_accept", "fallback" },
+      -- 候補を選択中 (Tab 等) なら確定、未選択なら通常の改行
+      -- auto_insert はプレビュー挿入のみで accept しないため、UltiSnips (blink.compat) は
+      -- accept を経由しないと展開されない。<CR> でも accept させて <C-y> と挙動を揃える
+      ["<CR>"] = { "accept", "fallback" },
     },
 
     appearance = {
