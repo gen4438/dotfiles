@@ -203,6 +203,7 @@ AppData/Roaming/Code/
 # Encrypted files
 .ssh/id_ed25519
 .ssh/config.d/home.conf
+.ssh/config.d/oci.conf
 .config/manual-configs/misc/vscode/vscode-linux.code-profile
 # Personal settings
 .zsh/aliases.d/wol
