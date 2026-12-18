@@ -181,3 +181,7 @@ Thumbs.db
 
 # Allow local configuration examples
 !**/*.local.*.example
+
+# Antigravity CLI project links (machine-specific, auto-generated)
+.antigravitycli/
+dot_antigravitycli/
