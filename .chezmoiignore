@@ -80,6 +80,11 @@ Library/
 .local/share/applications/
 {{- end }}
 
+{{- if ne .chezmoi.os "android" }}
+# Exclude Android/Termux-specific files on non-Android systems
+.termux/
+{{- end }}
+
 {{- if ne .chezmoi.os "windows" }}
 # Exclude Windows-specific files on non-Windows systems
 AppData/

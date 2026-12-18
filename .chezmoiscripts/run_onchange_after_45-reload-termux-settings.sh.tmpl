@@ -1,0 +1,21 @@
+{{- if eq .chezmoi.os "android" -}}
+{{ template "shebang-bash.tmpl" . }}
+# Reload Termux settings when ~/.termux/termux.properties changes
+# termux.properties hash: {{ include "dot_termux/termux.properties" | sha256sum }}
+
+set -e
+
+# Include common libraries
+{{ template "lib-logging.sh.tmpl" . }}
+
+if check_command termux-reload-settings; then
+    log_running "Reloading Termux settings..."
+    if termux-reload-settings; then
+        log_success "Termux settings reloaded (force-stop and reopen Termux if changes do not take effect)"
+    else
+        log_warning "Failed to reload Termux settings (try running 'termux-reload-settings' manually or restarting Termux)"
+    fi
+else
+    log_warning "termux-reload-settings not found; restart Termux to apply ~/.termux/termux.properties"
+fi
+{{ end -}}
