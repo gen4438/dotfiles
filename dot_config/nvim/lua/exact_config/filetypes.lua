@@ -182,3 +182,19 @@ autocmd("FileType", {
 --   group = fileTypeConfig,
 --   command = "nnoremap <buffer> <leader>xml:%!xmllint --format -<CR>",
 -- })
+
+-- 300KB 以下の Markdown は、snacks.nvim の bigfile 判定 (100KB 超 / 1 行平均 1000 バイト超) の対象外にする。
+-- filetype が bigfile になると vik などの treesitter textobject や markdown 用の機能が効かなくなるため。
+-- 300KB 超は編集が重くなるので bigfile のままにする (必要なら :set ft=markdown で有効化)。
+-- snacks 側の ".*" パターン (priority 0) より先に評価させる
+local function detect_markdown(path)
+  if vim.fn.getfsize(path) <= 300 * 1024 then
+    return "markdown"
+  end
+end
+vim.filetype.add({
+  pattern = {
+    [".*%.md"] = { detect_markdown, { priority = 10 } },
+    [".*%.markdown"] = { detect_markdown, { priority = 10 } },
+  },
+})

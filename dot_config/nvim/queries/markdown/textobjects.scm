@@ -1,6 +1,8 @@
 (fenced_code_block) @code_fence.outer
-(fenced_code_block
+; trim-closing-fence! は lua/config/treesitter_setup.lua で登録
+((fenced_code_block
   (code_fence_content) @code_fence.content)
+  (#trim-closing-fence! @code_fence.content))
 
 (html_block) @code_fence.outer
 ((html_block) @code_fence.content)

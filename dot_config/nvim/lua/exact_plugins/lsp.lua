@@ -3,6 +3,10 @@ return {
   {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" },
+    cmd = "RumdlToggle",
+    keys = {
+      { "<Space>ml", "<cmd>RumdlToggle<CR>", desc = "Toggle rumdl (Markdown lint + format)" },
+    },
     dependencies = {
       "williamboman/mason.nvim",
       {

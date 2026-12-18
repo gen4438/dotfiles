@@ -55,6 +55,8 @@ return {
       -- register custom filetypes
       vim.treesitter.language.register('markdown', 'copilot-chat')
 
+      require('config.treesitter_setup').register_directives()
+
       require('nvim-treesitter-textobjects').setup {
         select = {
           lookahead = true,

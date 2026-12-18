@@ -7,6 +7,37 @@ local function set_document_highlight_colors()
   vim.api.nvim_set_hl(0, "LspReferenceWrite", { bg = "#c2780a", fg = "#ffffff" })
 end
 
+-- rumdl (Markdown の lint + 整形) を現在のバッファで切り替える。
+-- 自動起動しない 100KB 超のファイルでも、必要なときだけ使えるようにする
+local function toggle_rumdl()
+  local buf = vim.api.nvim_get_current_buf()
+  local clients = vim.lsp.get_clients({ bufnr = buf, name = "rumdl" })
+  if #clients > 0 then
+    for _, client in ipairs(clients) do
+      vim.lsp.buf_detach_client(buf, client.id)
+      if vim.tbl_isempty(client.attached_buffers) then
+        client:stop()
+      end
+    end
+    vim.notify("rumdl: off")
+    return
+  end
+  if vim.bo[buf].filetype ~= "markdown" and not vim.api.nvim_buf_get_name(buf):match("%.md$") then
+    vim.notify("rumdl: not a Markdown buffer", vim.log.levels.WARN)
+    return
+  end
+  local config = vim.deepcopy(vim.lsp.config.rumdl)
+  -- サイズ制限つきの root_dir 関数を置き換える (.git がなければ nil = 単一ファイルとして起動)
+  config.root_dir = vim.fs.root(buf, ".git")
+  -- bigfile 扱いのバッファでも Markdown として渡す
+  config.get_language_id = function()
+    return "markdown"
+  end
+  if vim.lsp.start(config, { bufnr = buf }) then
+    vim.notify("rumdl: on")
+  end
+end
+
 function M.setup()
   -- 診断表示設定
   vim.diagnostic.config({
@@ -67,6 +98,13 @@ function M.setup()
     init_options = {
       disableRules = { "MD013", "MD034" },
     },
+    -- 編集のたびに文書全体を調べ直すため、100KB 超では入力が重くなる。大きいファイルでは起動しない
+    -- (:RumdlToggle / <Space>ml で一時的に有効化できる)
+    root_dir = function(bufnr, on_dir)
+      if vim.fn.getfsize(vim.api.nvim_buf_get_name(bufnr)) <= 100 * 1024 then
+        on_dir(vim.fs.root(bufnr, ".git"))
+      end
+    end,
   })
 
   -- Python: import 整理と整形・lint は ruff、型チェックと hover は pyright に任せる
@@ -145,6 +183,8 @@ function M.setup()
     callback = set_document_highlight_colors,
     desc = "Apply custom LSP reference highlight colors",
   })
+
+  vim.api.nvim_create_user_command("RumdlToggle", toggle_rumdl, { desc = "Toggle rumdl (lint + format) for current buffer" })
 
   -- フォーマット (旧 coc.lua 互換)。LSP のないバッファでも prettier を使えるようグローバルに設定する
   local format = require("config.format_setup").format
