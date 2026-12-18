@@ -1,0 +1,6 @@
+{{- if eq .chezmoi.os "android" -}}
+# On Termux (Android), use uv's default bundled Mozilla root certificates.
+# system-certs = true triggers rustls-platform-verifier, which panics without an Android JVM.
+{{- else -}}
+system-certs = true
+{{- end }}

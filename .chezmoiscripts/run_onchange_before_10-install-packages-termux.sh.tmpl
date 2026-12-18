@@ -12,8 +12,15 @@ set -e
 
 log_info "Installing essential packages for Termux..."
 
-# Update package database
+# Update package database and upgrade existing packages.
+# Termux is a rolling release: partial upgrades leave older shared libraries
+# (e.g. libc++) behind and break newly installed binaries like atuin during
+# dpkg postinst with missing C++ symbols.
 update_package_database
+log_running "Upgrading installed Termux packages..."
+DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y \
+    -o Dpkg::Options::="--force-confdef" \
+    -o Dpkg::Options::="--force-confold"
 
 # Install packages from file
 log_step "Installing Termux packages..."

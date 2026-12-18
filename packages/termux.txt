@@ -36,6 +36,7 @@ termux-api
 
 # Python
 python
+python-pip
 
 # Python package manager
 uv
