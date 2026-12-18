@@ -9,26 +9,6 @@ vim.g.maplocalleader = '\\'
 local opts = { noremap = true, silent = true }
 local expr_opts = { noremap = true, silent = true, expr = true }
 
--- Terminal key sequence mappings for better compatibility
--- Map terminal escape sequences to proper key codes
-local terminal_map_opts = { noremap = false, silent = true }
-
--- Ctrl + arrow keys
-vim.keymap.set('', '<ESC>[1;5D', '<C-Left>', terminal_map_opts)
-vim.keymap.set('', '<ESC>[1;5C', '<C-Right>', terminal_map_opts)
-vim.keymap.set('', '<ESC>[1;5A', '<C-Up>', terminal_map_opts)
-vim.keymap.set('', '<ESC>[1;5B', '<C-Down>', terminal_map_opts)
-vim.keymap.set('!', '<ESC>[1;5D', '<C-Left>', terminal_map_opts)
-vim.keymap.set('!', '<ESC>[1;5C', '<C-Right>', terminal_map_opts)
-vim.keymap.set('!', '<ESC>[1;5A', '<C-Up>', terminal_map_opts)
-vim.keymap.set('!', '<ESC>[1;5B', '<C-Down>', terminal_map_opts)
-
--- Ctrl + PageUp/PageDown
-vim.keymap.set('', '<ESC>[6;5~', '<C-PageDown>', terminal_map_opts)
-vim.keymap.set('', '<ESC>[5;5~', '<C-PageUp>', terminal_map_opts)
-vim.keymap.set('!', '<ESC>[6;5~', '<C-PageDown>', terminal_map_opts)
-vim.keymap.set('!', '<ESC>[5;5~', '<C-PageUp>', terminal_map_opts)
-
 -- Disable space in normal mode to use as prefix key
 vim.keymap.set('', '<Space>', '<Nop>', opts)
 
