@@ -241,6 +241,16 @@
     refreshPeriod = "168h"
 {{- end }}
 
+{{- if eq .chezmoi.os "android" }}
+# JetBrainsMono Nerd Font - Termux terminal font (NL: no ligatures, Mono: single-width icons)
+# Reloaded by .chezmoiscripts/run_onchange_after_45-reload-termux-settings.sh.tmpl
+[".termux/font.ttf"]
+    type = "archive-file"
+    url = {{ gitHubLatestReleaseAssetURL "ryanoasis/nerd-fonts" "JetBrainsMono.tar.xz" | quote }}
+    path = "JetBrainsMonoNLNerdFontMono-Regular.ttf"
+    refreshPeriod = "168h"
+{{- end }}
+
 {{- if or (eq .chezmoi.os "linux") (eq .chezmoi.os "darwin") }}
 # Development repositories for reference and contribution
 ["Sources/github-markdown-css"]

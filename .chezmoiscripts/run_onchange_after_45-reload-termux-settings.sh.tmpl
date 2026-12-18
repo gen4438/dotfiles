@@ -1,7 +1,8 @@
 {{- if eq .chezmoi.os "android" -}}
 {{ template "shebang-bash.tmpl" . }}
-# Reload Termux settings when ~/.termux/termux.properties changes
+# Reload Termux settings when ~/.termux/termux.properties or ~/.termux/font.ttf changes
 # termux.properties hash: {{ include "dot_termux/termux.properties" | sha256sum }}
+# font.ttf source: {{ gitHubLatestReleaseAssetURL "ryanoasis/nerd-fonts" "JetBrainsMono.tar.xz" }}
 
 set -e
 
@@ -16,6 +17,6 @@ if check_command termux-reload-settings; then
         log_warning "Failed to reload Termux settings (try running 'termux-reload-settings' manually or restarting Termux)"
     fi
 else
-    log_warning "termux-reload-settings not found; restart Termux to apply ~/.termux/termux.properties"
+    log_warning "termux-reload-settings not found; restart Termux to apply ~/.termux settings"
 fi
 {{ end -}}
