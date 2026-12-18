@@ -108,16 +108,30 @@ encryption = "age"
     no_proxy = {{ $no_proxy | quote }}
     proxy_ca_bundle = {{ $proxy_ca_bundle | quote }}
     profile = {{ $profile | quote }}
-{{- if $proxy_ca_bundle }}
+{{- $effective_no_proxy := $no_proxy | default "localhost,127.0.0.1,::1" -}}
+{{- if or $proxy_url $proxy_ca_bundle }}
 
 # chezmoi が実行する全スクリプトに渡す環境変数。
 # Windows では run_onchange_after_41-set-user-env-windows でユーザー環境変数にも永続化する
 [env]
+{{- if $proxy_url }}
+    HTTP_PROXY = {{ $proxy_url | quote }}
+    HTTPS_PROXY = {{ $proxy_url | quote }}
+    NO_PROXY = {{ $effective_no_proxy | quote }}
+{{- if ne .chezmoi.os "windows" }}
+    http_proxy = {{ $proxy_url | quote }}
+    https_proxy = {{ $proxy_url | quote }}
+    no_proxy = {{ $effective_no_proxy | quote }}
+{{- end }}
+{{- end }}
+{{- if $proxy_ca_bundle }}
     SSL_CERT_FILE = {{ $proxy_ca_bundle | quote }}
+    CURL_CA_BUNDLE = {{ $proxy_ca_bundle | quote }}
     REQUESTS_CA_BUNDLE = {{ $proxy_ca_bundle | quote }}
     PIP_CERT = {{ $proxy_ca_bundle | quote }}
     NODE_EXTRA_CA_CERTS = {{ $proxy_ca_bundle | quote }}
     CARGO_HTTP_CAINFO = {{ $proxy_ca_bundle | quote }}
+{{- end }}
 {{- end }}
 {{- if eq .chezmoi.os "windows" }}
 

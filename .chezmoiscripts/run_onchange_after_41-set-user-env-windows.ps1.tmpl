@@ -12,7 +12,7 @@ $userEnv = [ordered]@{
     'POWERSHELL_UPDATECHECK' = 'Off'
 }
 
-# Also persist chezmoi config [env] (e.g. proxy CA bundle) as user environment variables
+# Also persist chezmoi config [env] (e.g. proxy and CA bundle) as user environment variables
 {{- range $name, $value := .chezmoi.config.env }}
 $userEnv['{{ $name }}'] = '{{ $value | replace "'" "''" }}'
 {{- end }}
