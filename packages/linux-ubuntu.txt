@@ -34,3 +34,9 @@ liblzma-dev
 # clang
 clang
 libclang-dev
+
+# Archive, C/C++ LSP, shell lint, database CLI
+7zip
+clangd
+shellcheck
+sqlite3

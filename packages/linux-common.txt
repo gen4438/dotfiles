@@ -12,6 +12,12 @@ zsh
 
 # CLI utilities
 jq
+unzip
+zip
+tree
+
+# Build tools
+cmake
 
 # Directory environment
 direnv

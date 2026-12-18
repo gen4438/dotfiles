@@ -2,3 +2,6 @@
 
 # clang (Ubuntu 22.04 ships clang-14 by default)
 libclang-common-14-dev
+
+# 7z command (the 7zip package on 22.04 only provides 7zz)
+p7zip-full

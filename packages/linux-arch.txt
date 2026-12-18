@@ -29,3 +29,9 @@ openssl
 zlib
 xz
 tk
+
+# Archive, C/C++ LSP, shell lint, database CLI
+7zip
+clang
+shellcheck
+sqlite

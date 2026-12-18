@@ -31,3 +31,9 @@ openssl-devel
 tk-devel
 libffi-devel
 xz-devel
+
+# Archive, C/C++ LSP, shell lint
+p7zip
+p7zip-plugins
+clang-tools-extra
+ShellCheck
