@@ -43,9 +43,14 @@ set -g @tpm_plugins '          \
   tmux-plugins/tmux-continuum  \
 '
 
-set -sa terminal-features 'xterm*:clipboard'
+set -sa terminal-features 'xterm*:clipboard:extkeys'
+set -sa terminal-features 'tmux*:extkeys'
+set -sa terminal-features 'screen*:extkeys'
 
-if-shell 'tmux -V | awk "{split(\$2,v,/[.]/); if(v[1]>3||(v[1]==3&&v[2]>=3))exit 0; else exit 1}"' \
+if-shell 'tmux -V | awk "{split(\$2,v,/[.]/); if(v[1]+0>3||(v[1]+0==3&&v[2]+0>=2))exit 0; else exit 1}"' \
+  'set -s extended-keys on'
+
+if-shell 'tmux -V | awk "{split(\$2,v,/[.]/); if(v[1]+0>3||(v[1]+0==3&&v[2]+0>=3))exit 0; else exit 1}"' \
   'set -s allow-passthrough on'
 
 # vi mode for copy mode

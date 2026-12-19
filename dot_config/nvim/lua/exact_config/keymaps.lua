@@ -16,6 +16,11 @@ vim.keymap.set('', '<Space>', '<Nop>', opts)
 vim.keymap.set('n', 'ZZ', '<Nop>', opts)
 vim.keymap.set('n', 'ZQ', '<Nop>', opts)
 
+-- Disable Ctrl+1..9 (reserved for byobu/tmux session switching; Ctrl+0 is kept for font size reset)
+for i = 1, 9 do
+  vim.keymap.set({ '', '!', 't' }, '<C-' .. i .. '>', '<Nop>', opts)
+end
+
 -- Restore default functionality for leader keys
 vim.keymap.set('n', ',,', ',', opts)
 vim.keymap.set('n', ';;', ';', opts)

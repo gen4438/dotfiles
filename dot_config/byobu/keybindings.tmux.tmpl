@@ -25,6 +25,18 @@ bind-key -n C-F4 swap-pane -s :. -t :.+ \; select-pane -t :.
 
 set -g prefix F12
 unbind-key -n C-a
+
+# Ctrl+1..9 でセッションを順番 (session_id 昇順・同一セッションへの複数アタッチは 1 つ扱い) に切り替える
+# (Ctrl+0 はターミナルの文字サイズリセット用なのでバインドしない)
+bind-key -n C-1 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 1 "#{client_tty}"'
+bind-key -n C-2 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 2 "#{client_tty}"'
+bind-key -n C-3 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 3 "#{client_tty}"'
+bind-key -n C-4 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 4 "#{client_tty}"'
+bind-key -n C-5 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 5 "#{client_tty}"'
+bind-key -n C-6 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 6 "#{client_tty}"'
+bind-key -n C-7 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 7 "#{client_tty}"'
+bind-key -n C-8 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 8 "#{client_tty}"'
+bind-key -n C-9 run-shell -b '~/.config/byobu/bin/switch-session-by-index.sh 9 "#{client_tty}"'
 {{- if and (eq .chezmoi.os "linux") (contains "microsoft" .chezmoi.kernel.osrelease) }}
 # WSL2: キーバインドは dot_tmux.conf の tpm 初期化後に配置
 # (tmux-sensible による組み込みキーバインド復元を上書きするため)

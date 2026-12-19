@@ -1,0 +1,101 @@
+{{ template "shebang-bash.tmpl" . }}
+# byobu (tmux) のセッションを 1 始まりの順番で切り替える。
+# - セッション番号は飛び地になり得るため、session_id 昇順 (choose-tree -Zs と同じ順) の
+#   1 番目〜N 番目を使う
+# - 同じセッションへの複数アタッチ (直接アタッチ / session_group によるグループ化) は
+#   1 つのセッションとして数える
+#
+# Usage: switch-session-by-index.sh <1-based-index> [client_tty]
+
+set -euo pipefail
+
+index=${1:-}
+client=${2:-}
+
+case "$index" in
+    ''|*[!0-9]*|0*)
+        exit 0
+        ;;
+esac
+
+# session_id ($N) の数値昇順で並べるため、先頭に数値 id を付けて sort -n する。
+# list-sessions 自体は session_name 辞書順なので、"10" が "2" より前に来るのを防ぎ、
+# choose-tree -Zs (F12 s) の表示順と一致させる。
+sorted=$(
+    tmux list-sessions -F $'#{session_id}\t#{session_name}\t#{session_grouped}\t#{session_group}' 2>/dev/null \
+        | awk -F'\t' '{ id = substr($1, 2) + 0; printf "%d\t%s\n", id, $0 }' \
+        | sort -t$'\t' -k1,1n
+) || exit 0
+
+if [[ -z $sorted ]]; then
+    exit 0
+fi
+
+# 論理セッション一覧を作成し、index 番目のセッションを特定する。
+# - 同一 session_group は 1 つに集約する
+# - byobu の隠しグループセッション ("_<name>-<pid>") より非 "_" 始まりのセッションを優先する
+result=$(
+    printf '%s\n' "$sorted" | awk -v idx="$index" '
+        BEGIN { FS = "\t" }
+        {
+            n++
+            sid[n] = $2
+            sname[n] = $3
+            sgrouped[n] = $4
+            sgroup[n] = $5
+            if ($4 == "1" && $5 != "" && substr($3, 1, 1) != "_") {
+                has_visible[$5] = 1
+            }
+        }
+        END {
+            count = 0
+            for (i = 1; i <= n; i++) {
+                g = ""
+                if (sgrouped[i] == "1" && sgroup[i] != "") {
+                    g = sgroup[i]
+                    if (substr(sname[i], 1, 1) == "_" && (g in has_visible)) {
+                        continue
+                    }
+                    if (g in seen) {
+                        continue
+                    }
+                    seen[g] = 1
+                }
+                count++
+                out_id[count] = sid[i]
+                out_group[count] = g
+            }
+            if (idx <= count) {
+                printf "OK\t%d\t%s\t%s\n", count, out_id[idx], out_group[idx]
+            } else {
+                printf "MISSING\t%d\t-\t\n", count
+            }
+        }
+    '
+)
+
+IFS=$'\t' read -r status total target_id target_group <<<"$result"
+
+client_args=()
+if [[ -n $client ]]; then
+    client_args=(-c "$client")
+fi
+
+if [[ $status != "OK" ]]; then
+    tmux display-message "${client_args[@]}" "Session $index not found (total: $total)"
+    exit 0
+fi
+
+# すでに目的のセッション (または同一 session_group) にいる場合は何もしない
+# (destroy-unattached 付きグループセッションを不必要に破棄しないため)
+cur_info=$(tmux display-message "${client_args[@]}" -p $'#{session_id}\t#{session_grouped}\t#{session_group}' 2>/dev/null || true)
+IFS=$'\t' read -r cur_id cur_grouped cur_group <<<"$cur_info"
+
+if [[ $cur_id == "$target_id" ]]; then
+    exit 0
+fi
+if [[ -n $target_group && $cur_grouped == "1" && $cur_group == "$target_group" ]]; then
+    exit 0
+fi
+
+tmux switch-client "${client_args[@]}" -t "$target_id"

@@ -10,6 +10,78 @@
                 "input": "\u001b\r"
             },
             "id": "User.sendInput.8F63D3A9"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[49;5u"
+            },
+            "id": "User.sendInput.Ctrl1"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[50;5u"
+            },
+            "id": "User.sendInput.Ctrl2"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[51;5u"
+            },
+            "id": "User.sendInput.Ctrl3"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[52;5u"
+            },
+            "id": "User.sendInput.Ctrl4"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[53;5u"
+            },
+            "id": "User.sendInput.Ctrl5"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[54;5u"
+            },
+            "id": "User.sendInput.Ctrl6"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[55;5u"
+            },
+            "id": "User.sendInput.Ctrl7"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[56;5u"
+            },
+            "id": "User.sendInput.Ctrl8"
+        },
+        {
+            "command": 
+            {
+                "action": "sendInput",
+                "input": "\u001b[57;5u"
+            },
+            "id": "User.sendInput.Ctrl9"
         }
     ],
     "copyFormatting": "none",
@@ -25,6 +97,42 @@
         {
             "id": "User.sendInput.8F63D3A9",
             "keys": "shift+enter"
+        },
+        {
+            "id": "User.sendInput.Ctrl1",
+            "keys": "ctrl+1"
+        },
+        {
+            "id": "User.sendInput.Ctrl2",
+            "keys": "ctrl+2"
+        },
+        {
+            "id": "User.sendInput.Ctrl3",
+            "keys": "ctrl+3"
+        },
+        {
+            "id": "User.sendInput.Ctrl4",
+            "keys": "ctrl+4"
+        },
+        {
+            "id": "User.sendInput.Ctrl5",
+            "keys": "ctrl+5"
+        },
+        {
+            "id": "User.sendInput.Ctrl6",
+            "keys": "ctrl+6"
+        },
+        {
+            "id": "User.sendInput.Ctrl7",
+            "keys": "ctrl+7"
+        },
+        {
+            "id": "User.sendInput.Ctrl8",
+            "keys": "ctrl+8"
+        },
+        {
+            "id": "User.sendInput.Ctrl9",
+            "keys": "ctrl+9"
         },
         {
             "id": "Terminal.ScrollDownPage",
