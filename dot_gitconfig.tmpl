@@ -233,3 +233,16 @@
 # Include local config if it exists
 [include]
 	path = ~/.gitconfig.local
+{{- /*
+  gh がある環境では GitHub の認証に gh を使う (`gh auth setup-git` が書き込む内容と同じ)。
+  空の helper は、上の credential.helper = store をこのホストに限って無効にするためのもの。
+  Windows はパスの引用符の扱いが異なるため対象外。
+*/ -}}
+{{- if and (ne .chezmoi.os "windows") (lookPath "gh") }}
+[credential "https://github.com"]
+	helper = 
+	helper = !{{ lookPath "gh" }} auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !{{ lookPath "gh" }} auth git-credential
+{{ end -}}
