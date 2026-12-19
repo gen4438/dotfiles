@@ -51,7 +51,7 @@ if-shell 'tmux -V | awk "{split(\$2,v,/[.]/); if(v[1]+0>3||(v[1]+0==3&&v[2]+0>=2
   'set -s extended-keys on'
 
 if-shell 'tmux -V | awk "{split(\$2,v,/[.]/); if(v[1]+0>3||(v[1]+0==3&&v[2]+0>=3))exit 0; else exit 1}"' \
-  'set -s allow-passthrough on'
+  'set -wg allow-passthrough on'
 
 # vi mode for copy mode
 setw -g mode-keys vi
