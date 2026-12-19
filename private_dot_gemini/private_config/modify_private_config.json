@@ -1,0 +1,10 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Antigravity CLI (agy) の config.json を部分管理する。
+  プラグインの有効化だけを上書きし、userSettings のホスト名など各 PC の値は残す。
+*/ -}}
+{{- $current := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $current = fromJsonc .chezmoi.stdin -}}
+{{- end -}}
+{{- $current | setValueAtPath "plugins.swarm.enabled" true | toPrettyJson | trimSuffix "\n" -}}

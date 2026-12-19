@@ -1,0 +1,10 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Antigravity CLI (agy) の settings.json を部分管理する。
+  下で指定したキーだけを上書きし、trustedWorkspaces など各 PC の値は残す。
+*/ -}}
+{{- $current := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $current = fromJsonc .chezmoi.stdin -}}
+{{- end -}}
+{{- $current | setValueAtPath "altScreenMode" "always" | toPrettyJson -}}
