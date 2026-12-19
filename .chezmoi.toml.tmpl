@@ -1,5 +1,36 @@
-{{- $name := promptStringOnce . "git.name" "Git user name" -}}
-{{- $email := promptStringOnce . "git.email" "Git email address" -}}
+{{- /* gh がログイン済みなら GitHub のユーザー名と noreply メールアドレスをデフォルト候補として取得する */ -}}
+{{- $git_data := get . "git" | default dict -}}
+{{- $default_git_name := "" -}}
+{{- $default_git_email := "" -}}
+{{- if and (not (and (hasKey $git_data "name") (hasKey $git_data "email"))) (lookPath "gh") -}}
+{{-   $gh_json := "" -}}
+{{-   if eq .chezmoi.os "windows" -}}
+{{-     $gh_json = output "cmd" "/c" "gh auth token -h github.com >NUL 2>&1 && gh api user 2>NUL || exit /b 0" | trim -}}
+{{-   else -}}
+{{-     $gh_json = output "sh" "-c" "gh auth token -h github.com >/dev/null 2>&1 && gh api user 2>/dev/null || true" | trim -}}
+{{-   end -}}
+{{-   if and (hasPrefix "{" $gh_json) (hasSuffix "}" $gh_json) -}}
+{{-     $gh_user := fromJson $gh_json -}}
+{{-     $gh_login := get $gh_user "login" | default "" -}}
+{{-     $gh_id := get $gh_user "id" -}}
+{{-     $default_git_name = get $gh_user "name" | default $gh_login -}}
+{{-     if and $gh_id $gh_login -}}
+{{-       $default_git_email = printf "%d+%s@users.noreply.github.com" (int64 $gh_id) $gh_login -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $name := "" -}}
+{{- if $default_git_name -}}
+{{-   $name = promptStringOnce . "git.name" "Git user name" $default_git_name -}}
+{{- else -}}
+{{-   $name = promptStringOnce . "git.name" "Git user name" -}}
+{{- end -}}
+{{- $email := "" -}}
+{{- if $default_git_email -}}
+{{-   $email = promptStringOnce . "git.email" "Git email address" $default_git_email -}}
+{{- else -}}
+{{-   $email = promptStringOnce . "git.email" "Git email address" -}}
+{{- end -}}
 {{- $ssh_identity_file := promptStringOnce . "ssh_identity_file" "SSH identity file path (leave empty for default)" -}}
 {{- /* profile: 番号で選択 (promptChoice は一意に絞れた時点で自動確定するため、1文字の選択肢にする) */ -}}
 {{- $profile := "" -}}
