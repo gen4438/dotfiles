@@ -181,27 +181,41 @@ M.setup_clipboard = function()
   end
 end
 
+-- Resolve default memo directory for the current platform
+M.get_default_memo_dir = function()
+  if M.is_android() then
+    -- Android/Termux: place under shared Documents so Obsidian can access it
+    local storage_docs = vim.fn.expand('~/storage/documents')
+    if vim.fn.isdirectory(storage_docs) == 1 then
+      return storage_docs .. '/my-notes'
+    end
+    local storage_shared = vim.fn.expand('~/storage/shared')
+    if vim.fn.isdirectory(storage_shared) == 1 then
+      return storage_shared .. '/Documents/my-notes'
+    end
+  end
+
+  local default_memo_dirs = {
+    vim.fn.expand('~/Documents/my-notes'),
+    vim.fn.expand('~/my-notes'),
+    vim.fn.expand('~/Projects/my-notes'),
+  }
+
+  for _, dir in ipairs(default_memo_dirs) do
+    if vim.fn.isdirectory(dir) == 1 then
+      return dir
+    end
+  end
+
+  -- If no existing directory found, use the first default
+  return default_memo_dirs[1]
+end
+
 -- Environment variables setup
 M.setup_env_vars = function()
   -- Memo directory configuration
-  if not vim.env.MEMO_DIR then
-    local default_memo_dirs = {
-      vim.fn.expand('~/Documents/my-notes'),
-      vim.fn.expand('~/my-notes'),
-      vim.fn.expand('~/Projects/my-notes'),
-    }
-    
-    for _, dir in ipairs(default_memo_dirs) do
-      if vim.fn.isdirectory(dir) == 1 then
-        vim.env.MEMO_DIR = dir
-        break
-      end
-    end
-    
-    -- If no existing directory found, use the first default
-    if not vim.env.MEMO_DIR then
-      vim.env.MEMO_DIR = default_memo_dirs[1]
-    end
+  if not vim.env.MEMO_DIR or vim.env.MEMO_DIR == '' then
+    vim.env.MEMO_DIR = M.get_default_memo_dir()
   end
   
   -- Set up other useful environment variables
@@ -225,6 +239,12 @@ end
 
 M.is_linux = function()
   return vim.fn.has('unix') == 1 and not M.is_mac()
+end
+
+M.is_android = function()
+  return vim.fn.has('android') == 1
+    or vim.env.TERMUX_VERSION ~= nil
+    or (vim.env.PREFIX ~= nil and vim.env.PREFIX:find('com.termux', 1, true) ~= nil)
 end
 
 M.is_wsl = function()

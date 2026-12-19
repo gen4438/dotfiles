@@ -126,6 +126,15 @@ add_to_path "/snap/bin"
 {{- else if eq .chezmoi.os "darwin" }}
 # macOS specific aliases
 alias ls='ls -G'
+{{- else if eq .chezmoi.os "android" }}
+# Android/Termux: Place memo.nvim notes under shared Documents so Obsidian can access them
+if [[ -z "${MEMO_DIR:-}" ]]; then
+    if [[ -d "$HOME/storage/documents" ]]; then
+        export MEMO_DIR="$HOME/storage/documents/my-notes"
+    elif [[ -d "$HOME/storage/shared" ]]; then
+        export MEMO_DIR="$HOME/storage/shared/Documents/my-notes"
+    fi
+fi
 {{- end }}
 
 # PATH Priority Order Policy:
