@@ -25,7 +25,10 @@
   "tui": "fullscreen",
   "showThinkingSummaries": true,
   "skipDangerousModePermissionPrompt": true,
+  "theme": "auto",
   "editorMode": "vim",
   "autoCompactEnabled": true,
-  "remoteControlAtStartup": false
+  "idleCompaction": true,
+  "remoteControlAtStartup": false,
+  "agentPushNotifEnabled": true
 }
