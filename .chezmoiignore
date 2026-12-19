@@ -21,6 +21,7 @@ manual-configs/
 
 # Version control
 .git/
+.githooks/
 .github/
 .gitlab/
 

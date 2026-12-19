@@ -222,3 +222,16 @@ doctor:
 	@echo "Shell: $$SHELL"
 	@echo "Home: $$HOME"
 	@echo "Chezmoi config: $$(chezmoi doctor 2>/dev/null | grep 'config file' || echo 'Default')"
+
+.PHONY: setup-hooks
+## Enable repository git hooks (.githooks/pre-commit)
+setup-hooks:
+	@chmod +x .githooks/pre-commit
+	@git config core.hooksPath .githooks
+	@echo "[OK] Git hooks enabled (core.hooksPath=.githooks)"
+
+.PHONY: check-privacy
+## Scan all tracked files for personal info, secrets, and device identifiers
+check-privacy:
+	@bash .githooks/pre-commit --all
+	@echo "[OK] Privacy check passed"
