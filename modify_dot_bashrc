@@ -70,7 +70,7 @@ if [[ -n "$IS_WSL" || -n "$WSL_DISTRO_NAME" ]]; then
 
     # X11 display for WSL (GWSL configuration)
     # Note: Adjust IP range according to your network setup
-    export DISPLAY=$(ipconfig.exe /all | grep -a IPv4 | grep -o -e "192.168.[0-9]\{1,3\}.[0-9]\{1,3\}"):0.0
+    export DISPLAY=$(ipconfig.exe /all | grep -a IPv4 | grep -o -e "192.168.[0-9]\{1,3\}.[0-9]\{1,3\}" | head -n 1):0.0
 fi
 
 # Development tools are now configured in shared template

@@ -1,13 +1,32 @@
 # Wake-on-LAN (private profile only: see .chezmoiignore)
-# 送信先は .chezmoidata/wol.toml で管理 / 送信には WakeMeOnLan (scoop nirsoft) を使う
+# Hosts are managed in ~/.config/wol/hosts.conf (encrypted in chezmoi)
+# Uses WakeMeOnLan (scoop install nirsoft/wakemeonlan)
 function Send-WakeOnLan {
-    param([Parameter(Mandatory)][string]$Mac)
+    param(
+        [Parameter(Mandatory)][string]$Mac,
+        [string]$Broadcast = '255.255.255.255',
+        [int]$Port = 9
+    )
     if (-not (Get-Command WakeMeOnLan -ErrorAction SilentlyContinue)) {
         Write-Error "WakeMeOnLan is not installed (scoop install nirsoft/wakemeonlan)"
         return
     }
-    WakeMeOnLan /wakeup ($Mac -replace ':', '-') {{ .wol.port }} {{ .wol.broadcast }}
+    WakeMeOnLan /wakeup ($Mac -replace ':', '-') $Port $Broadcast
 }
-{{ range $name, $mac := .wol.hosts -}}
-function wol_{{ $name }} { Send-WakeOnLan '{{ $mac }}' }
-{{ end -}}
+
+$_wolHostsFile = Join-Path $HOME '.config\wol\hosts.conf'
+if (Test-Path $_wolHostsFile) {
+    Get-Content -LiteralPath $_wolHostsFile | ForEach-Object {
+        $line = $_.Trim()
+        if (-not $line -or $line.StartsWith('#')) { return }
+        $parts = $line -split '\s+'
+        if ($parts.Count -lt 2) { return }
+        $name = $parts[0]
+        $mac = $parts[1]
+        $broadcast = if ($parts.Count -ge 3) { $parts[2] } else { '255.255.255.255' }
+        $port = if ($parts.Count -ge 4) { [int]$parts[3] } else { 9 }
+        if ($name -notmatch '^[A-Za-z0-9_-]+$') { return }
+        Set-Item -Path "Function:Global:wol_$name" -Value ([scriptblock]::Create("Send-WakeOnLan '$mac' '$broadcast' $port"))
+    }
+}
+Remove-Variable _wolHostsFile -ErrorAction SilentlyContinue
