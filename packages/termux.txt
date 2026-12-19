@@ -60,6 +60,11 @@ rust
 # Text editor
 neovim
 
+# LSP servers for Neovim (mason's Linux binaries don't run on Android)
+lua-language-server
+marksman
+rust-analyzer
+
 # GitHub CLI
 gh
 

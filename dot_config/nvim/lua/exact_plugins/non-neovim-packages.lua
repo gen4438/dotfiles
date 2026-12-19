@@ -5,6 +5,8 @@ return {
     "williamboman/mason.nvim",
     lazy = false,
     opts = {
+      -- Termux: mason に残った動かないバイナリより pkg 版を優先する
+      PATH = require("config.environment").is_android() and "append" or "prepend",
       ensure_installed = {
         -- TOML LSP (lsp_setup.lua で tombi を有効化)
         "tombi",

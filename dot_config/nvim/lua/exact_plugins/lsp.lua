@@ -1,4 +1,8 @@
 -- ネイティブ LSP 設定 (Unix / Linux / macOS)
+
+-- Termux: mason の Linux 向けバイナリが動かないサーバーは pkg 版を使う (lsp_setup.lua で有効化)
+local pkg_servers = require("config.environment").is_android() and { "lua_ls", "marksman", "rust_analyzer" } or {}
+
 return {
   {
     "neovim/nvim-lspconfig",
@@ -13,7 +17,9 @@ return {
         "williamboman/mason-lspconfig.nvim",
         opts = {
           -- 旧 coc_global_extensions の主要言語 + emmet_language_server
-          ensure_installed = {
+          ensure_installed = vim.tbl_filter(function(server)
+            return not vim.tbl_contains(pkg_servers, server)
+          end, {
             "lua_ls",
             "pyright",
             "ts_ls",
@@ -34,10 +40,10 @@ return {
             "glsl_analyzer",
             -- gopls の導入には go が必要
             vim.fn.executable("go") == 1 and "gopls" or nil,
-          },
+          }),
           -- copilot-language-server は copilot.lua が起動する (copilot_env.lua 参照)。
           -- ここでも有効化すると二重に起動し、使わない環境でもファイルを開くだけで起動するため除外する
-          automatic_enable = { exclude = { "copilot" } },
+          automatic_enable = { exclude = vim.list_extend({ "copilot" }, pkg_servers) },
         },
       },
       "saghen/blink.cmp",

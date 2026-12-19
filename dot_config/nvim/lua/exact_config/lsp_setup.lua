@@ -140,6 +140,22 @@ function M.setup()
     end
   end
 
+  -- Termux: mason のバイナリが動かないため pkg 版を使う (packages/termux.txt で導入)
+  if require("config.environment").is_android() then
+    local mason_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "mason")
+    for server, cmd in pairs({
+      lua_ls = "lua-language-server",
+      marksman = "marksman",
+      rust_analyzer = "rust-analyzer",
+    }) do
+      local path = vim.fn.exepath(cmd)
+      -- mason 側にしかない場合は起動できないので有効化しない
+      if path ~= "" and not vim.startswith(path, mason_dir) then
+        vim.lsp.enable(server)
+      end
+    end
+  end
+
   -- tombi (TOML LSP: mason でインストールしたものを使用)
   local mason_tombi = vim.fs.joinpath(
     vim.fn.stdpath("data"),
