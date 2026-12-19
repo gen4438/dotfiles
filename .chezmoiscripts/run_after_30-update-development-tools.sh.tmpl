@@ -40,6 +40,18 @@ if check_command mise; then
         log_info "No tool upgrades available"
     fi
 
+    # Upgrade uv itself before using it.
+    # An outdated uv fails to parse newer keys in uv.toml (e.g. system-certs),
+    # so ignore the config file here to let it upgrade itself.
+    if check_command uv; then
+        log_running "Upgrading uv..."
+        if uv --no-config self update; then
+            log_success "uv updated"
+        else
+            log_warning "Failed to update uv (offline, or installed via package manager)"
+        fi
+    fi
+
     # Setup Neovim Python provider using uv
     log_step "Setting up Neovim Python provider..."
     NVIM_VENV_DIR="$HOME/.local/share/nvim-venv"
@@ -65,11 +77,15 @@ if check_command mise; then
     else
         log_running "Updating Neovim Python packages..."
         if check_command uv; then
-            uv pip install --python "$NVIM_VENV_DIR/bin/python" --upgrade pynvim neovim
+            update_cmd=(uv pip install --python "$NVIM_VENV_DIR/bin/python")
         else
-            "$NVIM_VENV_DIR/bin/pip" install --upgrade pynvim neovim
+            update_cmd=("$NVIM_VENV_DIR/bin/pip" install)
         fi
-        log_success "Neovim Python provider updated"
+        if "${update_cmd[@]}" --upgrade pynvim neovim; then
+            log_success "Neovim Python provider updated"
+        else
+            log_warning "Failed to update Neovim Python provider"
+        fi
     fi
 
     # Ensure Neovim Node.js package is installed
