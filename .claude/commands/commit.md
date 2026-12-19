@@ -11,6 +11,7 @@ Follow this process:
    - Run `git status` to see the current state
    - Use `git add <file>` to stage only the files that were changed in this conversation
    - Run `git diff --staged` to show what will be committed
+   - **Privacy & security check**: Verify `git diff --staged` contains NO personal information, secrets, personal emails, hardcoded user paths (`/Users/<name>`, `/home/<name>`), MAC addresses, personal hostnames, project/campaign paths, cloud project IDs, DB names, or `.plist` telemetry/UUIDs (see `CLAUDE.md` / `AGENTS.md`). If any are found, remove or `age`-encrypt them before committing.
 
 3. **Create commit message**:
    - Analyze the staged changes

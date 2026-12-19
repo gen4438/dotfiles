@@ -159,33 +159,30 @@ When adding new configurations, **always follow this planning process**:
 
 ## Security Considerations for Public Repository
 
-**IMPORTANT**: This repository is designed to be publicly hosted on GitHub. The following security measures have been implemented:
+**IMPORTANT**: This repository is **publicly hosted on GitHub**. See also `AGENTS.md` (shared rules for all AI agents). Never commit personal information, secrets, or environment-specific identifiers in plaintext—including in commit messages or comments.
 
-### Personal Information Removed
-- **Git configuration**: Uses templates with environment variables and prompts instead of hardcoded names/emails
-- **Personal plugins**: Most personal Neovim configurations have been made generic (memo.nvim is a public plugin)
-- **SSH keys**: Only configuration templates, no actual keys are stored
+### Never Commit in Plaintext
+- **Secrets & credentials**: SSH private keys, API tokens, passwords, certificates, session data.
+- **Personal identifiers**: Real names, personal email addresses (use GitHub noreply email for commits), hardcoded user home paths (`/Users/<name>`, `/home/<name>`, `C:\Users\<name>` — use `~`, `$HOME`, or `%USERPROFILE%`).
+- **Work & project-specific details**:
+  - Workspace/project paths or command histories in app configs (e.g., VSCode `chat.tools.terminal.autoApprove`).
+  - Cloud project/account IDs (e.g., `geminicodeassist.project`).
+  - Local database names or connection profiles (e.g., VSCode `pgsql.connections`, `pgsql.serverGroups`).
+  - Corporate proxy URLs or internal domains (manage via `.chezmoi.toml.tmpl` prompts).
+- **Device & network identifiers**:
+  - Personal/internal hostnames (e.g., VSCode `remote.SSH.remotePlatform`).
+  - MAC addresses (e.g., Wake-on-LAN targets).
+  - Fixed private IP addresses or specific home/office LAN subnets (e.g., `192.168.xx.*`).
+  - Telemetry/device UUIDs and path history in macOS `.plist` exports (`MSAppCenter*`, `NSOSPLastRootDirectory`, `NSNavLastRootDirectory`, `SUUpdateGroupIdentifier`, `NSWindow Frame *`).
 
-### Sensitive Data Protection
-- **`.gitignore`**: Configured to exclude all sensitive file types (keys, certificates, tokens, etc.)
-- **`.chezmoiignore`**: Excludes dynamic and personal files (SSH agents, session data, auto-generated files)
-- **Environment variables**: Used for API keys and credentials instead of hardcoding
-- **Templates**: Personal data is parameterized through chezmoi templates
+### Encryption & Templating Rules
+- **Personal settings that must be stored** (SSH keys/configs, Wake-on-LAN host/MAC list in `dot_config/wol/encrypted_private_hosts.conf.age`, dconf/profile backups): encrypt with `age` (`encrypted_` prefix) and add their target paths to the `profile != "private"` section in `.chezmoiignore`.
+- **Never store identifiers in plaintext under `.chezmoidata/`**.
+- **Environment variables & templates**: Use `.chezmoi.toml.tmpl` and `~/.config/chezmoi/chezmoi.toml` (not in repo) for machine-specific settings such as git user/email and proxy configuration.
+- **Personal plugins**: Most personal Neovim configurations have been made generic (`memo.nvim` is a public plugin).
 
-### Files to Review Before Public Release
-1. **Neovim configuration**: Check `dot_config/nvim/` for personal configurations
-2. **SSH config**: Verify no specific hostnames or keys are exposed
-3. **Git configuration**: Ensure no personal information in templates
-4. **dconf settings**: Review GNOME settings for personal preferences
-
-### Safe Usage Guidelines
-- **Never commit**: SSH keys, API tokens, passwords, certificates
-- **Use templates**: For machine-specific or personal information
-- **Environment variables**: For secrets (OPENAI_API_KEY, etc.)
-- **Local config files**: Keep personal data in `~/.config/chezmoi/chezmoi.toml` (not in repo)
-
-### Repository Structure for Security
-- Personal configurations are templated or commented out
-- Default values are generic and safe for public sharing
-- Sensitive file patterns are comprehensively ignored
-- Documentation clearly explains what needs customization
+### Pre-Commit Review Checklist
+Before committing any change (especially when updating exported configs for VSCode, iTerm2, AltTab, Karabiner, or shell files):
+1. Review `git diff --staged` for any email addresses, MAC addresses, private IP subnets, hostnames, cloud project IDs, DB names, workspace paths, or `.plist` telemetry/UUIDs.
+2. Strip machine-local or auto-generated entries before staging.
+3. Confirm new `encrypted_` files are properly `age`-encrypted and excluded in `.chezmoiignore` for `public` profiles.
